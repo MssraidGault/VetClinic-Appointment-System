@@ -3,7 +3,7 @@
 - **Öğrenci Numarası:** b241210010
 - **Adı Soyadı:** Mirsad Gültaş
 - **Ders Grubu:** 1/A
-- **GitHub Bağlantısı:** [[BURAYA REPO LİNKİNİ YAPIŞTIR]](https://github.com/MssraidGault/VetClinic-Appointment-System)
+- **GitHub Bağlantısı:** (https://github.com/MssraidGault/VetClinic-Appointment-System)
 
 ## Proje Hakkında
 Bu proje, 2026-2027 Güz Dönemi Web Programlama dersi kapsamında **ASP.NET Core MVC (.NET 10 LTS)** kullanılarak geliştirilen bir **Veteriner Kliniği Randevu ve Hasta Takip Sistemi**dir.
