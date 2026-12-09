@@ -35,4 +35,4 @@ Sistem; veteriner kliniklerinin sunduğu hizmetleri, veteriner hekimlerin uzmanl
 > Geliştirme tamamlandığında eklenecektir.
 
 ## MCP Araçları ve Kullanım Örnekleri
-> Geliştirme tamamlandığında eklenecektir.
+
