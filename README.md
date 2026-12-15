@@ -6,7 +6,7 @@
 - **GitHub Bağlantısı:** (https://github.com/MssraidGault/VetClinic-Appointment-System)
 
 ## Proje Hakkında
-Bu proje, 2026-2027 Güz Dönemi Web Programlama dersi kapsamında **ASP.NET Core MVC (.NET 10 LTS)** kullanılarak geliştirilen bir **Veteriner Kliniği Randevu ve Hasta Takip Sistemi**dir.
+Bu proje, 2026-2027 Güz Dönemi Web Programlama dersi kapsamında ASP.NET Core MVC (.NET 10 LTS) kullanılarak geliştirilen bir **Veteriner Kliniği Randevu ve Hasta Takip Sistemi**dir.
 
 Sistem; veteriner kliniklerinin sunduğu hizmetleri, veteriner hekimlerin uzmanlık alanlarını ve müsaitlik saatlerini, hayvan sahiplerinin evcil hayvan ve aşı kayıtlarını, çakışma kontrollü randevu süreçlerini ve bu iş kurallarını yapay zekâ asistanlarına sunan bir **MCP (Model Context Protocol)** sunucusunu içerir.
 
