@@ -1,0 +1,118 @@
+@model McpAccessViewModel
+@{
+    ViewData["Title"] = "MCP / API Erişimi";
+}
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+        <h2 class="mb-0">MCP / API Erişimi</h2>
+        <p class="text-muted mb-0">Yapay zekâ asistanları ve MCP Inspector için kişisel erişim bilgileriniz</p>
+    </div>
+</div>
+
+<div class="row g-4">
+    <div class="col-lg-7">
+        <div class="card shadow-sm mb-4">
+            <div class="card-header bg-white d-flex justify-content-between align-items-center">
+                <h5 class="mb-0">Kişisel Erişim Token'ı</h5>
+                <span class="badge bg-primary">@string.Join(", ", Model.Roles)</span>
+            </div>
+            <div class="card-body">
+                <p class="small text-muted mb-3">
+                    Bu token sizin hesabınıza (<strong>@Model.FullName</strong> &mdash; @Model.Email) özeldir.
+                    MCP sunucusuna veya REST API uçlarına yapılan isteklerde sizin yetkilerinizle işlem yapılmasını sağlar.
+                </p>
+
+                <label for="mcpTokenInput" class="form-label fw-semibold small">MCP / Bearer Token</label>
+                <div class="input-group mb-3">
+                    <input type="text" id="mcpTokenInput" class="form-control font-monospace" value="@Model.Token" readonly />
+                    <button type="button" class="btn btn-outline-primary" id="copyTokenBtn">Kopyala</button>
+                </div>
+
+                <div class="d-flex flex-wrap justify-content-between align-items-center gap-2">
+                    <small id="copyStatus" class="text-success fw-semibold"></small>
+                    <form asp-action="RegenerateMcpToken" method="post" class="d-inline">
+                        <button type="submit" class="btn btn-sm btn-outline-danger"
+                                onclick="return confirm('Token yenilendiğinde eski token geçersiz olacaktır. Devam etmek istiyor musunuz?');">
+                            Token'ı Yenile
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+        <div class="card shadow-sm">
+            <div class="card-header bg-white">
+                <h5 class="mb-0">MCP Inspector Bağlantı Bilgileri</h5>
+            </div>
+            <div class="card-body">
+                <dl class="row small mb-3">
+                    <dt class="col-sm-4">Transport Type</dt>
+                    <dd class="col-sm-8"><code>Streamable HTTP</code></dd>
+
+                    <dt class="col-sm-4">URL</dt>
+                    <dd class="col-sm-8"><code>@Model.McpEndpointUrl</code></dd>
+
+                    <dt class="col-sm-4">Header (Önerilen)</dt>
+                    <dd class="col-sm-8"><code>Authorization: Bearer @Model.Token</code></dd>
+
+                    <dt class="col-sm-4">Alternatif Header</dt>
+                    <dd class="col-sm-8"><code>X-Mcp-Token: @Model.Token</code></dd>
+                </dl>
+
+                <div class="bg-dark text-light rounded p-3 small font-monospace">
+                    npx @@modelcontextprotocol/inspector
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-5">
+        <div class="card shadow-sm h-100">
+            <div class="card-header bg-white">
+                <h5 class="mb-0">Sunulan MCP Araçları</h5>
+            </div>
+            <div class="card-body small">
+                <ul class="list-group list-group-flush">
+                    <li class="list-group-item px-0">
+                        <strong class="text-primary">hizmetleri_listele</strong>
+                        <div class="text-muted">Aktif klinik hizmetlerini (süre, ücret) ve veteriner hekim kadrosunu listeler.</div>
+                    </li>
+                    <li class="list-group-item px-0">
+                        <strong class="text-primary">uygun_saatler</strong>
+                        <div class="text-muted">Hizmet ve tarihe göre çakışmasız boş randevu saatlerini hesaplar.</div>
+                    </li>
+                    <li class="list-group-item px-0">
+                        <strong class="text-primary">asi_takvimi</strong>
+                        <div class="text-muted">Evcil hayvanın geçmiş ve yaklaşan aşı kayıtlarını getirir (sahiplik korumalı).</div>
+                    </li>
+                    <li class="list-group-item px-0">
+                        <strong class="text-primary">randevu_olustur</strong>
+                        <div class="text-muted">Müsaitlik ve çakışma kurallarını denetleyerek yeni randevu oluşturur.</div>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        (function () {
+            const btn = document.getElementById('copyTokenBtn');
+            const input = document.getElementById('mcpTokenInput');
+            const status = document.getElementById('copyStatus');
+            btn.addEventListener('click', async function () {
+                try {
+                    await navigator.clipboard.writeText(input.value);
+                    status.textContent = 'Token panoya kopyalandı!';
+                    setTimeout(() => { status.textContent = ''; }, 3000);
+                } catch {
+                    input.select();
+                    document.execCommand('copy');
+                    status.textContent = 'Token panoya kopyalandı!';
+                }
+            });
+        })();
+    </script>
+}

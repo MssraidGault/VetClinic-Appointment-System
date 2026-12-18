@@ -53,6 +53,11 @@ public class AdminController : Controller
         return View(model);
     }
 
+    public IActionResult Reports()
+    {
+        return View();
+    }
+
     [HttpPost]
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> ApproveAppointment(int id)

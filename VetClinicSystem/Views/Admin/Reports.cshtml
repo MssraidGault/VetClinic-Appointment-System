@@ -1,0 +1,231 @@
+@{
+    ViewData["Title"] = "Raporlar (REST API)";
+}
+
+<div class="d-flex flex-wrap justify-content-between align-items-center mb-4 gap-2">
+    <div>
+        <h2 class="mb-0">Raporlar ve Canlı API Verileri</h2>
+        <p class="text-muted mb-0">
+            Bu sayfa doğrudan <code>/api/reports/service-summary</code> ve <code>/api/veterinarians</code> REST API uçlarını <code>fetch()</code> ile tüketir.
+        </p>
+    </div>
+    <a asp-action="Index" class="btn btn-secondary btn-sm">Admin Paneline Dön</a>
+</div>
+
+<div class="card shadow-sm mb-4">
+    <div class="card-header bg-white">
+        <h5 class="mb-0">Hizmet Bazlı Randevu ve Gelir Raporu</h5>
+    </div>
+    <div class="card-body">
+        <div class="row g-2 align-items-end mb-4">
+            <div class="col-md-3">
+                <label for="fromDate" class="form-label small text-muted mb-1">Başlangıç Tarihi</label>
+                <input type="date" id="fromDate" class="form-control form-control-sm" />
+            </div>
+            <div class="col-md-3">
+                <label for="toDate" class="form-label small text-muted mb-1">Bitiş Tarihi</label>
+                <input type="date" id="toDate" class="form-control form-control-sm" />
+            </div>
+            <div class="col-auto">
+                <button type="button" id="loadReportBtn" class="btn btn-primary btn-sm">Raporu Getir</button>
+                <button type="button" id="clearReportBtn" class="btn btn-outline-secondary btn-sm">Temizle</button>
+            </div>
+        </div>
+
+        <div id="reportError" class="alert alert-danger d-none py-2"></div>
+
+        <div class="row g-3 mb-4">
+            <div class="col-md-4">
+                <div class="card border-0 bg-primary bg-opacity-10 text-center">
+                    <div class="card-body">
+                        <div class="fs-3 fw-bold text-primary" id="kpiTotalAppointments">-</div>
+                        <div class="small text-muted">Toplam Randevu</div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="card border-0 bg-info bg-opacity-10 text-center">
+                    <div class="card-body">
+                        <div class="fs-3 fw-bold text-info" id="kpiTotalRevenue">-</div>
+                        <div class="small text-muted">Toplam Aktif Gelir (₺)</div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="card border-0 bg-success bg-opacity-10 text-center">
+                    <div class="card-body">
+                        <div class="fs-3 fw-bold text-success" id="kpiCompletedRevenue">-</div>
+                        <div class="small text-muted">Tamamlanan Gelir (₺)</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+                <thead class="table-light">
+                    <tr>
+                        <th>Hizmet</th>
+                        <th class="text-center">Toplam</th>
+                        <th class="text-center">Bekliyor</th>
+                        <th class="text-center">Onaylandı</th>
+                        <th class="text-center">Tamamlandı</th>
+                        <th class="text-center">İptal/Red</th>
+                        <th class="text-end">Toplam Gelir</th>
+                        <th class="text-end">Tamamlanan Gelir</th>
+                    </tr>
+                </thead>
+                <tbody id="reportTableBody">
+                    <tr>
+                        <td colspan="8" class="text-center text-muted py-3">Yükleniyor...</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<div class="card shadow-sm">
+    <div class="card-header bg-white">
+        <h5 class="mb-0">Aktif Veteriner Kadrosu (API Filtreleme)</h5>
+    </div>
+    <div class="card-body">
+        <div class="row g-2 align-items-end mb-3">
+            <div class="col-md-4">
+                <label for="specialtyFilter" class="form-label small text-muted mb-1">Uzmanlık Alanına Göre Ara</label>
+                <input type="text" id="specialtyFilter" class="form-control form-control-sm" placeholder="Örn: Cerrahi, Dahiliye" />
+            </div>
+            <div class="col-auto">
+                <button type="button" id="loadVetsBtn" class="btn btn-outline-primary btn-sm">Filtrele</button>
+            </div>
+        </div>
+
+        <div class="table-responsive">
+            <table class="table table-sm table-hover align-middle mb-0">
+                <thead class="table-light">
+                    <tr>
+                        <th>Veteriner Hekim</th>
+                        <th>Uzmanlık</th>
+                        <th>Hizmetler</th>
+                        <th>Müsaitlik Özeti</th>
+                    </tr>
+                </thead>
+                <tbody id="vetsTableBody">
+                    <tr>
+                        <td colspan="4" class="text-center text-muted py-3">Yükleniyor...</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        (function () {
+            const fromInput = document.getElementById('fromDate');
+            const toInput = document.getElementById('toDate');
+            const reportError = document.getElementById('reportError');
+            const reportBody = document.getElementById('reportTableBody');
+            const vetsBody = document.getElementById('vetsTableBody');
+            const specialtyInput = document.getElementById('specialtyFilter');
+
+            function formatMoney(val) {
+                return Number(val || 0).toLocaleString('tr-TR', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' ₺';
+            }
+
+            async function loadReport() {
+                reportError.classList.add('d-none');
+                const params = new URLSearchParams();
+                if (fromInput.value) params.set('from', fromInput.value);
+                if (toInput.value) params.set('to', toInput.value);
+
+                const url = '/api/reports/service-summary' + (params.toString() ? `?${params}` : '');
+                reportBody.innerHTML = '<tr><td colspan="8" class="text-center text-muted py-3">Yükleniyor...</td></tr>';
+
+                try {
+                    const resp = await fetch(url);
+                    const data = await resp.json();
+                    if (!resp.ok) {
+                        reportError.textContent = data.error || 'Rapor yüklenirken hata oluştu.';
+                        reportError.classList.remove('d-none');
+                        reportBody.innerHTML = '';
+                        return;
+                    }
+
+                    document.getElementById('kpiTotalAppointments').textContent = data.grandTotalAppointments;
+                    document.getElementById('kpiTotalRevenue').textContent = formatMoney(data.grandTotalRevenue);
+                    document.getElementById('kpiCompletedRevenue').textContent = formatMoney(data.grandCompletedRevenue);
+
+                    if (!data.services || data.services.length === 0) {
+                        reportBody.innerHTML = '<tr><td colspan="8" class="text-center text-muted py-3">Seçilen aralıkta randevu kaydı bulunamadı.</td></tr>';
+                        return;
+                    }
+
+                    reportBody.innerHTML = data.services.map(s => `
+                        <tr>
+                            <td class="fw-semibold">${s.serviceName}</td>
+                            <td class="text-center"><span class="badge bg-dark">${s.totalAppointments}</span></td>
+                            <td class="text-center">${s.pendingCount}</td>
+                            <td class="text-center">${s.approvedCount}</td>
+                            <td class="text-center text-success fw-semibold">${s.completedCount}</td>
+                            <td class="text-center text-danger">${s.cancelledOrRejectedCount}</td>
+                            <td class="text-end">${formatMoney(s.totalRevenue)}</td>
+                            <td class="text-end fw-semibold text-success">${formatMoney(s.completedRevenue)}</td>
+                        </tr>
+                    `).join('');
+                } catch {
+                    reportError.textContent = 'API sunucusuna bağlanılamadı.';
+                    reportError.classList.remove('d-none');
+                }
+            }
+
+            async function loadVets() {
+                const params = new URLSearchParams();
+                if (specialtyInput.value.trim()) params.set('specialty', specialtyInput.value.trim());
+
+                const url = '/api/veterinarians' + (params.toString() ? `?${params}` : '');
+                vetsBody.innerHTML = '<tr><td colspan="4" class="text-center text-muted py-3">Yükleniyor...</td></tr>';
+
+                try {
+                    const resp = await fetch(url);
+                    const data = await resp.json();
+                    if (!resp.ok || !Array.isArray(data) || data.length === 0) {
+                        vetsBody.innerHTML = '<tr><td colspan="4" class="text-center text-muted py-3">Uygun veteriner hekim bulunamadı.</td></tr>';
+                        return;
+                    }
+
+                    vetsBody.innerHTML = data.map(v => {
+                        const servicesHtml = (v.services || [])
+                            .map(s => `<span class="badge bg-light text-dark border me-1">${s.name}</span>`)
+                            .join('');
+                        const availsHtml = (v.availabilities || [])
+                            .map(a => `${a.dayName}: ${a.startTime}-${a.endTime}`)
+                            .join(', ');
+                        return `
+                            <tr>
+                                <td class="fw-semibold">${v.title} ${v.fullName}</td>
+                                <td>${v.specialty}</td>
+                                <td>${servicesHtml || '-'}</td>
+                                <td class="small text-muted">${availsHtml || '-'}</td>
+                            </tr>
+                        `;
+                    }).join('');
+                } catch {
+                    vetsBody.innerHTML = '<tr><td colspan="4" class="text-center text-danger py-3">Veteriner verileri alınamadı.</td></tr>';
+                }
+            }
+
+            document.getElementById('loadReportBtn').addEventListener('click', loadReport);
+            document.getElementById('clearReportBtn').addEventListener('click', () => {
+                fromInput.value = '';
+                toInput.value = '';
+                loadReport();
+            });
+            document.getElementById('loadVetsBtn').addEventListener('click', loadVets);
+
+            loadReport();
+            loadVets();
+        })();
+    </script>
+}

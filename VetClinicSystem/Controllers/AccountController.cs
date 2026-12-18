@@ -1,7 +1,9 @@
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 using VetClinicSystem.Models.Entities;
 using VetClinicSystem.Models.ViewModels;
+using VetClinicSystem.Services;
 
 namespace VetClinicSystem.Controllers;
 
@@ -9,13 +11,16 @@ public class AccountController : Controller
 {
     private readonly UserManager<ApplicationUser> _userManager;
     private readonly SignInManager<ApplicationUser> _signInManager;
+    private readonly McpTokenService _mcpTokenService;
 
     public AccountController(
         UserManager<ApplicationUser> userManager,
-        SignInManager<ApplicationUser> signInManager)
+        SignInManager<ApplicationUser> signInManager,
+        McpTokenService mcpTokenService)
     {
         _userManager = userManager;
         _signInManager = signInManager;
+        _mcpTokenService = mcpTokenService;
     }
 
     [HttpGet]
@@ -119,10 +124,52 @@ public class AccountController : Controller
         }
 
         await _userManager.AddToRoleAsync(user, "Uye");
+        await _mcpTokenService.GetOrCreateTokenAsync(user);
         await _signInManager.SignInAsync(user, isPersistent: false);
 
         TempData["Success"] = "Kayıt işleminiz başarıyla tamamlandı. Hoş geldiniz!";
         return RedirectToAction("Index", "Home");
+    }
+
+    [Authorize]
+    [HttpGet]
+    public async Task<IActionResult> McpAccess()
+    {
+        var user = await _userManager.GetUserAsync(User);
+        if (user is null)
+        {
+            return Challenge();
+        }
+
+        var token = await _mcpTokenService.GetOrCreateTokenAsync(user);
+        var roles = await _userManager.GetRolesAsync(user);
+
+        var model = new McpAccessViewModel
+        {
+            FullName = user.FullName,
+            Email = user.Email ?? string.Empty,
+            Roles = roles.ToList(),
+            Token = token,
+            McpEndpointUrl = $"{Request.Scheme}://{Request.Host}/mcp"
+        };
+
+        return View(model);
+    }
+
+    [Authorize]
+    [HttpPost]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> RegenerateMcpToken()
+    {
+        var user = await _userManager.GetUserAsync(User);
+        if (user is null)
+        {
+            return Challenge();
+        }
+
+        await _mcpTokenService.RegenerateTokenAsync(user);
+        TempData["Success"] = "Kişisel MCP / API erişim token'ınız yenilendi. Eski token artık geçersizdir.";
+        return RedirectToAction(nameof(McpAccess));
     }
 
     [HttpPost]

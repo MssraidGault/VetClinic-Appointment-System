@@ -1,6 +1,7 @@
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using VetClinicSystem.Models.Entities;
+using VetClinicSystem.Services;
 
 namespace VetClinicSystem.Data;
 
@@ -11,6 +12,7 @@ public static class DbSeeder
         var context = serviceProvider.GetRequiredService<ApplicationDbContext>();
         var roleManager = serviceProvider.GetRequiredService<RoleManager<IdentityRole>>();
         var userManager = serviceProvider.GetRequiredService<UserManager<ApplicationUser>>();
+        var mcpTokenService = serviceProvider.GetRequiredService<McpTokenService>();
 
         // 1. Roller
         string[] roles = ["Admin", "Veteriner", "Uye"];
@@ -24,19 +26,19 @@ public static class DbSeeder
 
         // 2. Kullanıcılar
         var adminUser = await EnsureUserAsync(
-            userManager, "b241210010@sakarya.edu.tr", "sau", "Mirsad Gültaş", "Admin");
+            userManager, mcpTokenService, "b241210010@sakarya.edu.tr", "sau", "Mirsad Gültaş", "Admin");
 
         var vetAyseUser = await EnsureUserAsync(
-            userManager, "dr.ayse@vetklinik.com", "vet123", "Dr. Ayşe Yılmaz", "Veteriner");
+            userManager, mcpTokenService, "dr.ayse@vetklinik.com", "vet123", "Dr. Ayşe Yılmaz", "Veteriner");
 
         var vetMehmetUser = await EnsureUserAsync(
-            userManager, "dr.mehmet@vetklinik.com", "vet123", "Dr. Mehmet Kaya", "Veteriner");
+            userManager, mcpTokenService, "dr.mehmet@vetklinik.com", "vet123", "Dr. Mehmet Kaya", "Veteriner");
 
         var uye1User = await EnsureUserAsync(
-            userManager, "uye@vetklinik.com", "uye123", "Ahmet Demir", "Uye");
+            userManager, mcpTokenService, "uye@vetklinik.com", "uye123", "Ahmet Demir", "Uye");
 
         var uye2User = await EnsureUserAsync(
-            userManager, "zeynep@vetklinik.com", "uye123", "Zeynep Arslan", "Uye");
+            userManager, mcpTokenService, "zeynep@vetklinik.com", "uye123", "Zeynep Arslan", "Uye");
 
         // 3. Klinik (Tek klinik)
         var clinic = await context.Clinics.OrderBy(c => c.Id).FirstOrDefaultAsync();
@@ -383,6 +385,7 @@ public static class DbSeeder
 
     private static async Task<ApplicationUser> EnsureUserAsync(
         UserManager<ApplicationUser> userManager,
+        McpTokenService mcpTokenService,
         string email,
         string password,
         string fullName,
@@ -411,6 +414,8 @@ public static class DbSeeder
         {
             await userManager.AddToRoleAsync(user, role);
         }
+
+        await mcpTokenService.GetOrCreateTokenAsync(user);
 
         return user;
     }
