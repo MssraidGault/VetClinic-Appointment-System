@@ -1,0 +1,114 @@
+@model VeterinarianFormViewModel
+@{
+    ViewData["Title"] = "Yeni Veteriner Ekle";
+}
+
+<h2 class="mb-3">Yeni Veteriner Hekim Ekle</h2>
+
+<div class="card shadow-sm">
+    <div class="card-body">
+        <form asp-action="Create" method="post">
+            <div asp-validation-summary="ModelOnly" class="alert alert-danger py-2"></div>
+
+            <div class="row g-3">
+                <div class="col-md-4">
+                    <label asp-for="Title" class="form-label"></label>
+                    <input asp-for="Title" class="form-control" placeholder="Örn: Vet. Hek." />
+                    <span asp-validation-for="Title" class="text-danger small"></span>
+                </div>
+
+                <div class="col-md-8">
+                    <label asp-for="FullName" class="form-label"></label>
+                    <input asp-for="FullName" class="form-control" placeholder="Örn: Dr. Selin Aksoy" />
+                    <span asp-validation-for="FullName" class="text-danger small"></span>
+                </div>
+
+                <div class="col-md-6">
+                    <label asp-for="Specialty" class="form-label"></label>
+                    <input asp-for="Specialty" class="form-control" placeholder="Örn: Küçük Hayvan & Dahiliye" />
+                    <span asp-validation-for="Specialty" class="text-danger small"></span>
+                </div>
+
+                <div class="col-md-6">
+                    <label asp-for="Phone" class="form-label"></label>
+                    <input asp-for="Phone" class="form-control" />
+                    <span asp-validation-for="Phone" class="text-danger small"></span>
+                </div>
+
+                <div class="col-12">
+                    <label asp-for="Bio" class="form-label"></label>
+                    <textarea asp-for="Bio" rows="3" class="form-control"></textarea>
+                    <span asp-validation-for="Bio" class="text-danger small"></span>
+                </div>
+            </div>
+
+            <div class="mt-4">
+                <label class="form-label fw-semibold">Verebildiği Hizmetler</label>
+                <div class="row g-2">
+                    @foreach (var svc in Model.AvailableServices)
+                    {
+                        var isChecked = Model.SelectedServiceIds.Contains(svc.Id);
+                        <div class="col-md-4">
+                            <div class="form-check border rounded p-2 ps-4">
+                                <input class="form-check-input"
+                                       type="checkbox"
+                                       name="SelectedServiceIds"
+                                       value="@svc.Id"
+                                       id="svc_@svc.Id"
+                                       checked="@isChecked" />
+                                <label class="form-check-label" for="svc_@svc.Id">
+                                    @svc.Name <small class="text-muted">(@svc.DurationMinutes dk)</small>
+                                </label>
+                            </div>
+                        </div>
+                    }
+                </div>
+            </div>
+
+            <div class="form-check mt-4">
+                <input asp-for="IsActive" class="form-check-input" />
+                <label asp-for="IsActive" class="form-check-label"></label>
+            </div>
+
+            <hr class="my-4" />
+
+            <div class="form-check mb-3">
+                <input asp-for="CreateUserAccount" class="form-check-input" id="createUserToggle" />
+                <label asp-for="CreateUserAccount" class="form-check-label fw-semibold" for="createUserToggle"></label>
+            </div>
+
+            <div id="userAccountSection" class="row g-3 border rounded p-3 bg-light" style="display:none;">
+                <div class="col-md-6">
+                    <label asp-for="AccountEmail" class="form-label"></label>
+                    <input asp-for="AccountEmail" class="form-control" placeholder="dr.ornek@vetklinik.com" />
+                    <span asp-validation-for="AccountEmail" class="text-danger small"></span>
+                </div>
+                <div class="col-md-6">
+                    <label asp-for="AccountPassword" class="form-label"></label>
+                    <input asp-for="AccountPassword" class="form-control" />
+                    <span asp-validation-for="AccountPassword" class="text-danger small"></span>
+                </div>
+            </div>
+
+            <div class="mt-4 d-flex gap-2">
+                <button type="submit" class="btn btn-primary">Veterineri Kaydet</button>
+                <a asp-action="Index" class="btn btn-secondary">İptal</a>
+            </div>
+        </form>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+    <script>
+        (function () {
+            const toggle = document.getElementById('createUserToggle');
+            const section = document.getElementById('userAccountSection');
+            function syncVisibility() {
+                section.style.display = toggle.checked ? '' : 'none';
+            }
+            toggle.addEventListener('change', syncVisibility);
+            syncVisibility();
+        })();
+    </script>
+}

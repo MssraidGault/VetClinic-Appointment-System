@@ -1,0 +1,142 @@
+@model AdminDashboardViewModel
+@{
+    ViewData["Title"] = "Admin Paneli";
+}
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+        <h2 class="mb-0">Admin Paneli</h2>
+        <p class="text-muted mb-0">Klinik özeti ve randevu yönetim merkezi</p>
+    </div>
+    <div class="d-flex gap-2">
+        <a asp-controller="Clinic" asp-action="Index" class="btn btn-outline-primary btn-sm">Klinik Bilgileri</a>
+        <a asp-controller="Services" asp-action="Index" class="btn btn-outline-primary btn-sm">Hizmetler</a>
+        <a asp-controller="Veterinarians" asp-action="Index" class="btn btn-outline-primary btn-sm">Veterinerler</a>
+    </div>
+</div>
+
+<div class="row g-3 mb-4">
+    <div class="col-6 col-md-4 col-lg-2">
+        <div class="card text-center shadow-sm border-0 bg-primary bg-opacity-10">
+            <div class="card-body">
+                <div class="fs-3 fw-bold text-primary">@Model.TotalServices</div>
+                <div class="small text-muted">Toplam Hizmet</div>
+            </div>
+        </div>
+    </div>
+    <div class="col-6 col-md-4 col-lg-2">
+        <div class="card text-center shadow-sm border-0 bg-info bg-opacity-10">
+            <div class="card-body">
+                <div class="fs-3 fw-bold text-info">@Model.TotalVeterinarians</div>
+                <div class="small text-muted">Veteriner</div>
+            </div>
+        </div>
+    </div>
+    <div class="col-6 col-md-4 col-lg-2">
+        <div class="card text-center shadow-sm border-0 bg-success bg-opacity-10">
+            <div class="card-body">
+                <div class="fs-3 fw-bold text-success">@Model.TotalMembers</div>
+                <div class="small text-muted">Üye</div>
+            </div>
+        </div>
+    </div>
+    <div class="col-6 col-md-4 col-lg-2">
+        <div class="card text-center shadow-sm border-0 bg-secondary bg-opacity-10">
+            <div class="card-body">
+                <div class="fs-3 fw-bold text-secondary">@Model.TotalPets</div>
+                <div class="small text-muted">Evcil Hayvan</div>
+            </div>
+        </div>
+    </div>
+    <div class="col-6 col-md-4 col-lg-2">
+        <div class="card text-center shadow-sm border-0 bg-warning bg-opacity-25">
+            <div class="card-body">
+                <div class="fs-3 fw-bold text-dark">@Model.PendingAppointments</div>
+                <div class="small text-muted">Bekleyen Randevu</div>
+            </div>
+        </div>
+    </div>
+    <div class="col-6 col-md-4 col-lg-2">
+        <div class="card text-center shadow-sm border-0 bg-dark bg-opacity-10">
+            <div class="card-body">
+                <div class="fs-3 fw-bold text-dark">@Model.TotalAppointments</div>
+                <div class="small text-muted">Toplam Randevu</div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="card shadow-sm">
+    <div class="card-header bg-white d-flex justify-content-between align-items-center">
+        <h5 class="mb-0">Bekleyen ve Güncel Randevular</h5>
+        <span class="badge bg-warning text-dark">@Model.PendingAppointments Bekliyor</span>
+    </div>
+    <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0">
+            <thead class="table-light">
+                <tr>
+                    <th>Tarih / Saat</th>
+                    <th>Evcil Hayvan</th>
+                    <th>Sahibi</th>
+                    <th>Veteriner</th>
+                    <th>Hizmet</th>
+                    <th>Ücret</th>
+                    <th>Durum</th>
+                    <th class="text-end">Hızlı İşlem</th>
+                </tr>
+            </thead>
+            <tbody>
+                @if (Model.RecentAppointments.Count == 0)
+                {
+                    <tr>
+                        <td colspan="8" class="text-center text-muted py-4">Henüz randevu kaydı bulunmamaktadır.</td>
+                    </tr>
+                }
+                else
+                {
+                    foreach (var item in Model.RecentAppointments)
+                    {
+                        <tr>
+                            <td>
+                                <strong>@item.AppointmentDate.ToString("dd.MM.yyyy")</strong><br />
+                                <small class="text-muted">@item.AppointmentDate.ToString("HH:mm") (@item.DurationMinutes dk)</small>
+                            </td>
+                            <td>
+                                @item.Pet?.Name
+                                <div class="small text-muted">@item.Pet?.Species</div>
+                            </td>
+                            <td>@item.Owner?.FullName</td>
+                            <td>@item.Veterinarian?.Title @item.Veterinarian?.FullName</td>
+                            <td>@item.Service?.Name</td>
+                            <td>@item.Price.ToString("N2") TL</td>
+                            <td>
+                                <span class="badge @TurkishDateHelper.GetStatusBadgeClass(item.Status)">
+                                    @TurkishDateHelper.GetStatusText(item.Status)
+                                </span>
+                            </td>
+                            <td class="text-end">
+                                <div class="d-inline-flex gap-1">
+                                    @if (item.Status == AppointmentStatus.Bekliyor)
+                                    {
+                                        <form asp-action="ApproveAppointment" asp-route-id="@item.Id" method="post" class="d-inline">
+                                            <button type="submit" class="btn btn-sm btn-success">Onayla</button>
+                                        </form>
+                                        <form asp-action="RejectAppointment" asp-route-id="@item.Id" method="post" class="d-inline">
+                                            <button type="submit" class="btn btn-sm btn-danger">Reddet</button>
+                                        </form>
+                                    }
+                                    @if (item.Status == AppointmentStatus.Onaylandi || item.Status == AppointmentStatus.Bekliyor)
+                                    {
+                                        <form asp-action="CompleteAppointment" asp-route-id="@item.Id" method="post" class="d-inline">
+                                            <button type="submit" class="btn btn-sm btn-outline-primary">Tamamla</button>
+                                        </form>
+                                    }
+                                </div>
+                            </td>
+                        </tr>
+                    }
+                }
+            </tbody>
+        </table>
+    </div>
+</div>

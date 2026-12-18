@@ -1,0 +1,35 @@
+@model Service
+@{
+    ViewData["Title"] = "Hizmet Sil";
+}
+
+<h2 class="mb-3 text-danger">Hizmet Sil</h2>
+
+<div class="card border-danger shadow-sm">
+    <div class="card-body">
+        <p class="lead"><strong>@Model.Name</strong> hizmetini silmek istediğinize emin misiniz?</p>
+
+        @if (Model.Appointments.Count > 0)
+        {
+            <div class="alert alert-warning">
+                Bu hizmete bağlı <strong>@Model.Appointments.Count</strong> adet randevu bulunmaktadır. İlişkili randevular nedeniyle silme işlemi engellenecektir; bunun yerine hizmeti düzenleyip pasif yapabilirsiniz.
+            </div>
+        }
+
+        <dl class="row">
+            <dt class="col-sm-3">Süre</dt>
+            <dd class="col-sm-9">@Model.DurationMinutes dakika</dd>
+
+            <dt class="col-sm-3">Ücret</dt>
+            <dd class="col-sm-9">@Model.Price.ToString("N2") TL</dd>
+
+            <dt class="col-sm-3">Durum</dt>
+            <dd class="col-sm-9">@(Model.IsActive ? "Aktif" : "Pasif")</dd>
+        </dl>
+
+        <form asp-action="Delete" asp-route-id="@Model.Id" method="post" class="d-flex gap-2">
+            <button type="submit" class="btn btn-danger">Evet, Sil</button>
+            <a asp-action="Index" class="btn btn-secondary">Vazgeç</a>
+        </form>
+    </div>
+</div>

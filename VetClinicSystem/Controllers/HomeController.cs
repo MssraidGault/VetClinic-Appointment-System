@@ -1,14 +1,39 @@
 using System.Diagnostics;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.EntityFrameworkCore;
+using VetClinicSystem.Data;
 using VetClinicSystem.Models;
+using VetClinicSystem.Models.ViewModels;
 
 namespace VetClinicSystem.Controllers;
 
 public class HomeController : Controller
 {
-    public IActionResult Index()
+    private readonly ApplicationDbContext _context;
+
+    public HomeController(ApplicationDbContext context)
     {
-        return View();
+        _context = context;
+    }
+
+    public async Task<IActionResult> Index()
+    {
+        var model = new HomeViewModel
+        {
+            Clinic = await _context.Clinics.OrderBy(c => c.Id).FirstOrDefaultAsync(),
+            ActiveServices = await _context.Services
+                .Where(s => s.IsActive)
+                .OrderBy(s => s.Name)
+                .ToListAsync(),
+            ActiveVeterinarians = await _context.Veterinarians
+                .Include(v => v.VeterinarianServices)
+                    .ThenInclude(vs => vs.Service)
+                .Where(v => v.IsActive)
+                .OrderBy(v => v.FullName)
+                .ToListAsync()
+        };
+
+        return View(model);
     }
 
     public IActionResult Privacy()

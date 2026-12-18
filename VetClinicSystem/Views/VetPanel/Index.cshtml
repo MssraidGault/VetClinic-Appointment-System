@@ -1,0 +1,120 @@
+@model VetPanelDashboardViewModel
+@{
+    ViewData["Title"] = "Veteriner Paneli";
+}
+
+<div class="d-flex flex-wrap justify-content-between align-items-center mb-4 gap-2">
+    <div>
+        <h2 class="mb-0">Veteriner Paneli</h2>
+        <p class="text-muted mb-0">@Model.Veterinarian.Title @Model.Veterinarian.FullName &mdash; @Model.Veterinarian.Specialty</p>
+    </div>
+
+    <div class="btn-group" role="group" aria-label="Durum Filtresi">
+        <a asp-action="Index"
+           class="btn btn-sm @(Model.SelectedStatus is null ? "btn-primary" : "btn-outline-primary")">
+            Tümü
+        </a>
+        <a asp-action="Index" asp-route-status="@AppointmentStatus.Bekliyor"
+           class="btn btn-sm @(Model.SelectedStatus == AppointmentStatus.Bekliyor ? "btn-warning" : "btn-outline-warning text-dark")">
+            Bekliyor
+        </a>
+        <a asp-action="Index" asp-route-status="@AppointmentStatus.Onaylandi"
+           class="btn btn-sm @(Model.SelectedStatus == AppointmentStatus.Onaylandi ? "btn-primary" : "btn-outline-primary")">
+            Onaylandı
+        </a>
+        <a asp-action="Index" asp-route-status="@AppointmentStatus.Tamamlandi"
+           class="btn btn-sm @(Model.SelectedStatus == AppointmentStatus.Tamamlandi ? "btn-success" : "btn-outline-success")">
+            Tamamlandı
+        </a>
+    </div>
+</div>
+
+<div class="card shadow-sm">
+    <div class="card-header bg-white">
+        <h5 class="mb-0">Randevularım (@Model.Appointments.Count)</h5>
+    </div>
+    <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0">
+            <thead class="table-light">
+                <tr>
+                    <th>Tarih / Saat</th>
+                    <th>Hasta (Evcil Hayvan)</th>
+                    <th>Sahibi</th>
+                    <th>Hizmet</th>
+                    <th>Notlar</th>
+                    <th>Durum</th>
+                    <th class="text-end">İşlemler</th>
+                </tr>
+            </thead>
+            <tbody>
+                @if (Model.Appointments.Count == 0)
+                {
+                    <tr>
+                        <td colspan="7" class="text-center text-muted py-4">Bu filtreye uygun randevu bulunamadı.</td>
+                    </tr>
+                }
+                else
+                {
+                    foreach (var item in Model.Appointments)
+                    {
+                        <tr>
+                            <td class="text-nowrap">
+                                <strong>@item.AppointmentDate.ToString("dd.MM.yyyy")</strong><br />
+                                <small class="text-muted">@item.AppointmentDate.ToString("HH:mm") (@item.DurationMinutes dk)</small>
+                            </td>
+                            <td>
+                                <strong>@item.Pet?.Name</strong>
+                                <div class="small text-muted">@item.Pet?.Species / @item.Pet?.Breed</div>
+                            </td>
+                            <td>@item.Owner?.FullName</td>
+                            <td>@item.Service?.Name</td>
+                            <td class="small" style="max-width: 240px;">
+                                @if (!string.IsNullOrWhiteSpace(item.OwnerNotes))
+                                {
+                                    <div><span class="text-muted">Sahip:</span> @item.OwnerNotes</div>
+                                }
+                                @if (!string.IsNullOrWhiteSpace(item.ExaminationNotes))
+                                {
+                                    <div class="text-success"><span class="fw-semibold">Muayene:</span> @item.ExaminationNotes</div>
+                                }
+                                @if (string.IsNullOrWhiteSpace(item.OwnerNotes) && string.IsNullOrWhiteSpace(item.ExaminationNotes))
+                                {
+                                    <span class="text-muted">-</span>
+                                }
+                            </td>
+                            <td>
+                                <span class="badge @TurkishDateHelper.GetStatusBadgeClass(item.Status)">
+                                    @TurkishDateHelper.GetStatusText(item.Status)
+                                </span>
+                            </td>
+                            <td class="text-end text-nowrap">
+                                <div class="d-inline-flex flex-wrap gap-1 justify-content-end">
+                                    @if (item.Status == AppointmentStatus.Bekliyor)
+                                    {
+                                        <form asp-action="Approve" asp-route-id="@item.Id" method="post" class="d-inline">
+                                            <button type="submit" class="btn btn-sm btn-success">Onayla</button>
+                                        </form>
+                                        <form asp-action="Reject" asp-route-id="@item.Id" method="post" class="d-inline">
+                                            <button type="submit" class="btn btn-sm btn-danger">Reddet</button>
+                                        </form>
+                                    }
+
+                                    @if (item.Status != AppointmentStatus.Reddedildi && item.Status != AppointmentStatus.IptalEdildi)
+                                    {
+                                        <a asp-action="Examination" asp-route-id="@item.Id" class="btn btn-sm btn-outline-primary">
+                                            Muayene Notu
+                                        </a>
+                                    }
+
+                                    <a asp-action="AddVaccination" asp-route-petId="@item.PetId" class="btn btn-sm btn-outline-info">
+                                        Aşı Ekle
+                                    </a>
+                                </div>
+                            </td>
+                        </tr>
+                    }
+                }
+            </tbody>
+        </table>
+    </div>
+</div>

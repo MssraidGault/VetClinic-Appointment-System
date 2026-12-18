@@ -1,0 +1,157 @@
+@model Veterinarian
+@{
+    ViewData["Title"] = $"{Model.Title} {Model.FullName}";
+    DayOfWeek[] orderedDays =
+    [
+        DayOfWeek.Monday,
+        DayOfWeek.Tuesday,
+        DayOfWeek.Wednesday,
+        DayOfWeek.Thursday,
+        DayOfWeek.Friday,
+        DayOfWeek.Saturday,
+        DayOfWeek.Sunday
+    ];
+}
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <div>
+        <h2 class="mb-0">@Model.Title @Model.FullName</h2>
+        <p class="text-muted mb-0">@Model.Specialty</p>
+    </div>
+    <div class="d-flex gap-2">
+        <a asp-action="Edit" asp-route-id="@Model.Id" class="btn btn-primary btn-sm">Düzenle</a>
+        <a asp-action="Index" class="btn btn-secondary btn-sm">Listeye Dön</a>
+    </div>
+</div>
+
+<div class="row g-4">
+    <div class="col-lg-5">
+        <div class="card shadow-sm h-100">
+            <div class="card-header bg-white">
+                <h5 class="mb-0">Hekim Bilgileri</h5>
+            </div>
+            <div class="card-body">
+                <dl class="row mb-3">
+                    <dt class="col-sm-4">Durum</dt>
+                    <dd class="col-sm-8">
+                        <span class="badge @(Model.IsActive ? "bg-success" : "bg-secondary")">
+                            @(Model.IsActive ? "Aktif" : "Pasif")
+                        </span>
+                    </dd>
+
+                    <dt class="col-sm-4">Telefon</dt>
+                    <dd class="col-sm-8">@(Model.Phone ?? "-")</dd>
+
+                    <dt class="col-sm-4">Giriş Hesabı</dt>
+                    <dd class="col-sm-8">@(Model.User?.Email ?? "Bağlı hesap yok")</dd>
+
+                    <dt class="col-sm-4">Biyografi</dt>
+                    <dd class="col-sm-8">@(string.IsNullOrWhiteSpace(Model.Bio) ? "-" : Model.Bio)</dd>
+                </dl>
+
+                <h6>Verebildiği Hizmetler</h6>
+                @if (Model.VeterinarianServices.Count == 0)
+                {
+                    <p class="text-muted small">Henüz hizmet atanmamış.</p>
+                }
+                else
+                {
+                    <div class="d-flex flex-wrap gap-1">
+                        @foreach (var vs in Model.VeterinarianServices.OrderBy(x => x.Service?.Name))
+                        {
+                            <span class="badge bg-primary bg-opacity-10 text-primary border border-primary-subtle">
+                                @vs.Service?.Name (@vs.Service?.DurationMinutes dk)
+                            </span>
+                        }
+                    </div>
+                }
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-7">
+        <div class="card shadow-sm mb-4">
+            <div class="card-header bg-white">
+                <h5 class="mb-0">Çalışma / Müsaitlik Saatleri</h5>
+            </div>
+            <div class="table-responsive">
+                <table class="table table-sm table-hover align-middle mb-0">
+                    <thead class="table-light">
+                        <tr>
+                            <th>Gün</th>
+                            <th>Başlangıç</th>
+                            <th>Bitiş</th>
+                            <th>Durum</th>
+                            <th class="text-end">İşlem</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @if (Model.Availabilities.Count == 0)
+                        {
+                            <tr>
+                                <td colspan="5" class="text-center text-muted py-3">Henüz müsaitlik saati tanımlanmamış.</td>
+                            </tr>
+                        }
+                        else
+                        {
+                            foreach (var av in Model.Availabilities)
+                            {
+                                <tr>
+                                    <td class="fw-semibold">@TurkishDateHelper.GetDayName(av.DayOfWeek)</td>
+                                    <td>@av.StartTime.ToString(@"hh\:mm")</td>
+                                    <td>@av.EndTime.ToString(@"hh\:mm")</td>
+                                    <td>
+                                        <span class="badge @(av.IsActive ? "bg-success" : "bg-secondary")">
+                                            @(av.IsActive ? "Aktif" : "Pasif")
+                                        </span>
+                                    </td>
+                                    <td class="text-end">
+                                        <form asp-action="DeleteAvailability" method="post" class="d-inline">
+                                            <input type="hidden" name="availabilityId" value="@av.Id" />
+                                            <input type="hidden" name="veterinarianId" value="@Model.Id" />
+                                            <button type="submit" class="btn btn-sm btn-outline-danger">Sil</button>
+                                        </form>
+                                    </td>
+                                </tr>
+                            }
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <div class="card shadow-sm">
+            <div class="card-header bg-light">
+                <h6 class="mb-0">Yeni Müsaitlik Saati Ekle</h6>
+            </div>
+            <div class="card-body">
+                <form asp-action="AddAvailability" method="post">
+                    <input type="hidden" name="VeterinarianId" value="@Model.Id" />
+                    <input type="hidden" name="IsActive" value="true" />
+                    <div class="row g-3 align-items-end">
+                        <div class="col-md-4">
+                            <label for="DayOfWeek" class="form-label">Gün</label>
+                            <select id="DayOfWeek" name="DayOfWeek" class="form-select" required>
+                                @foreach (var day in orderedDays)
+                                {
+                                    <option value="@((int)day)">@TurkishDateHelper.GetDayName(day)</option>
+                                }
+                            </select>
+                        </div>
+                        <div class="col-md-3">
+                            <label for="StartTime" class="form-label">Başlangıç</label>
+                            <input id="StartTime" name="StartTime" type="time" value="09:00" class="form-control" required />
+                        </div>
+                        <div class="col-md-3">
+                            <label for="EndTime" class="form-label">Bitiş</label>
+                            <input id="EndTime" name="EndTime" type="time" value="17:00" class="form-control" required />
+                        </div>
+                        <div class="col-md-2">
+                            <button type="submit" class="btn btn-success w-100">Ekle</button>
+                        </div>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>

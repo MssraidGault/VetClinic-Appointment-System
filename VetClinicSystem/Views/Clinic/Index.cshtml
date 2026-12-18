@@ -1,0 +1,34 @@
+@model Clinic
+@{
+    ViewData["Title"] = "Klinik Bilgileri";
+}
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h2 class="mb-0">Klinik Bilgileri</h2>
+    <a asp-action="Edit" class="btn btn-primary">Bilgileri Düzenle</a>
+</div>
+
+<div class="card shadow-sm">
+    <div class="card-body">
+        <h4 class="card-title text-primary mb-3">@Model.Name</h4>
+        <dl class="row mb-0">
+            <dt class="col-sm-3">Adres</dt>
+            <dd class="col-sm-9">@Model.Address</dd>
+
+            <dt class="col-sm-3">Telefon</dt>
+            <dd class="col-sm-9">@Model.Phone</dd>
+
+            <dt class="col-sm-3">E-posta</dt>
+            <dd class="col-sm-9">@Model.Email</dd>
+
+            <dt class="col-sm-3">Çalışma Günleri</dt>
+            <dd class="col-sm-9">@Model.WorkingDays</dd>
+
+            <dt class="col-sm-3">Çalışma Saatleri</dt>
+            <dd class="col-sm-9">@Model.OpeningTime.ToString(@"hh\:mm") - @Model.ClosingTime.ToString(@"hh\:mm")</dd>
+
+            <dt class="col-sm-3">Açıklama</dt>
+            <dd class="col-sm-9">@(string.IsNullOrWhiteSpace(Model.Description) ? "-" : Model.Description)</dd>
+        </dl>
+    </div>
+</div>

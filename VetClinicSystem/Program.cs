@@ -1,7 +1,10 @@
+using System.Globalization;
 using Microsoft.AspNetCore.Identity;
+using Microsoft.AspNetCore.Localization;
 using Microsoft.EntityFrameworkCore;
 using VetClinicSystem.Data;
 using VetClinicSystem.Models.Entities;
+using VetClinicSystem.Services;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -29,9 +32,28 @@ builder.Services.ConfigureApplicationCookie(options =>
     options.AccessDeniedPath = "/Account/AccessDenied";
 });
 
+// Ortak iş servisleri (Scoped)
+builder.Services.AddScoped<AppointmentService>();
+builder.Services.AddScoped<VaccinationService>();
+
 builder.Services.AddControllersWithViews();
 
 var app = builder.Build();
+
+// Türkçe kültür + HTML5 number input ondalık ayıracı koruması (".")
+var trCulture = (CultureInfo)CultureInfo.GetCultureInfo("tr-TR").Clone();
+trCulture.NumberFormat.NumberDecimalSeparator = ".";
+trCulture.NumberFormat.NumberGroupSeparator = ",";
+trCulture.NumberFormat.CurrencyDecimalSeparator = ".";
+trCulture.NumberFormat.CurrencyGroupSeparator = ",";
+
+var localizationOptions = new RequestLocalizationOptions
+{
+    DefaultRequestCulture = new RequestCulture(trCulture),
+    SupportedCultures = new List<CultureInfo> { trCulture },
+    SupportedUICultures = new List<CultureInfo> { trCulture }
+};
+app.UseRequestLocalization(localizationOptions);
 
 // Başlangıçta migration ve örnek verileri uygula
 using (var scope = app.Services.CreateScope())

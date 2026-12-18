@@ -1,0 +1,108 @@
+@model AddVaccinationViewModel
+@{
+    ViewData["Title"] = $"Aşı Kaydı Ekle - {Model.PetName}";
+}
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <div>
+        <h2 class="mb-0">Aşı Kaydı Ekle: @Model.PetName</h2>
+        <p class="text-muted mb-0">@Model.Species / @Model.Breed &mdash; Sahibi: @Model.OwnerName</p>
+    </div>
+    <a asp-action="Index" class="btn btn-secondary btn-sm">Veteriner Paneline Dön</a>
+</div>
+
+<div class="row g-4">
+    <div class="col-lg-5">
+        <div class="card shadow-sm">
+            <div class="card-header bg-white">
+                <h5 class="mb-0">Yeni Aşı Uygulaması</h5>
+            </div>
+            <div class="card-body">
+                <form asp-action="AddVaccination" method="post">
+                    <input type="hidden" asp-for="PetId" />
+                    <div asp-validation-summary="ModelOnly" class="alert alert-danger py-2"></div>
+
+                    <div class="mb-3">
+                        <label asp-for="VaccineName" class="form-label"></label>
+                        <input asp-for="VaccineName" class="form-control" placeholder="Örn: Kuduz Aşısı, Karma Aşı" />
+                        <span asp-validation-for="VaccineName" class="text-danger small"></span>
+                    </div>
+
+                    <div class="mb-3">
+                        <label asp-for="DateAdministered" class="form-label"></label>
+                        <input asp-for="DateAdministered" type="date" class="form-control" />
+                        <span asp-validation-for="DateAdministered" class="text-danger small"></span>
+                    </div>
+
+                    <div class="mb-3">
+                        <label asp-for="NextDueDate" class="form-label"></label>
+                        <input asp-for="NextDueDate" type="date" class="form-control" />
+                        <span asp-validation-for="NextDueDate" class="text-danger small"></span>
+                    </div>
+
+                    <div class="mb-3">
+                        <label asp-for="Notes" class="form-label"></label>
+                        <textarea asp-for="Notes" rows="3" class="form-control" placeholder="Aşı markası, doz veya gözlem notu..."></textarea>
+                        <span asp-validation-for="Notes" class="text-danger small"></span>
+                    </div>
+
+                    <button type="submit" class="btn btn-primary w-100">Aşı Kaydını Kaydet</button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-7">
+        <div class="card shadow-sm">
+            <div class="card-header bg-white">
+                <h5 class="mb-0">Mevcut Aşı Geçmişi</h5>
+            </div>
+            <div class="table-responsive">
+                <table class="table table-sm table-hover align-middle mb-0">
+                    <thead class="table-light">
+                        <tr>
+                            <th>Aşı Adı</th>
+                            <th>Uygulama</th>
+                            <th>Sonraki Doz</th>
+                            <th>Hekim</th>
+                            <th>Durum</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @if (Model.ExistingSchedule is null || Model.ExistingSchedule.PastVaccinations.Count == 0)
+                        {
+                            <tr>
+                                <td colspan="5" class="text-center text-muted py-3">Henüz aşı kaydı bulunmuyor.</td>
+                            </tr>
+                        }
+                        else
+                        {
+                            foreach (var v in Model.ExistingSchedule.PastVaccinations)
+                            {
+                                <tr>
+                                    <td>
+                                        <strong>@v.VaccineName</strong>
+                                        @if (!string.IsNullOrWhiteSpace(v.Notes))
+                                        {
+                                            <div class="small text-muted">@v.Notes</div>
+                                        }
+                                    </td>
+                                    <td>@v.DateAdministered.ToString("dd.MM.yyyy")</td>
+                                    <td>@(v.NextDueDate?.ToString("dd.MM.yyyy") ?? "-")</td>
+                                    <td class="small">@(v.VeterinarianName ?? "-")</td>
+                                    <td>
+                                        <span class="badge @(v.Status == "Gecikmiş" ? "bg-danger" : "bg-success")">@v.Status</span>
+                                    </td>
+                                </tr>
+                            }
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

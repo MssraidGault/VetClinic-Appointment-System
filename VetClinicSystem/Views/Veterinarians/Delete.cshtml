@@ -1,0 +1,32 @@
+@model Veterinarian
+@{
+    ViewData["Title"] = "Veteriner Sil";
+}
+
+<h2 class="mb-3 text-danger">Veteriner Hekim Sil</h2>
+
+<div class="card border-danger shadow-sm">
+    <div class="card-body">
+        <p class="lead"><strong>@Model.Title @Model.FullName</strong> kaydını silmek istediğinize emin misiniz?</p>
+
+        @if (Model.Appointments.Count > 0)
+        {
+            <div class="alert alert-warning">
+                Bu hekime bağlı <strong>@Model.Appointments.Count</strong> adet randevu bulunmaktadır. İlişkili randevular nedeniyle silme işlemi engellenecektir; bunun yerine hekimi pasif duruma alabilirsiniz.
+            </div>
+        }
+
+        <dl class="row">
+            <dt class="col-sm-3">Uzmanlık</dt>
+            <dd class="col-sm-9">@Model.Specialty</dd>
+
+            <dt class="col-sm-3">Durum</dt>
+            <dd class="col-sm-9">@(Model.IsActive ? "Aktif" : "Pasif")</dd>
+        </dl>
+
+        <form asp-action="Delete" asp-route-id="@Model.Id" method="post" class="d-flex gap-2">
+            <button type="submit" class="btn btn-danger">Evet, Sil</button>
+            <a asp-action="Index" class="btn btn-secondary">Vazgeç</a>
+        </form>
+    </div>
+</div>

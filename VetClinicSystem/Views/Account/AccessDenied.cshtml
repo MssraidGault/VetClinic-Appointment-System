@@ -1,0 +1,20 @@
+@{
+    ViewData["Title"] = "Erişim Engellendi";
+}
+
+<div class="row justify-content-center mt-5">
+    <div class="col-md-6">
+        <div class="card border-danger shadow-sm">
+            <div class="card-header bg-danger text-white">
+                <h5 class="mb-0">Yetkisiz Erişim (403)</h5>
+            </div>
+            <div class="card-body text-center p-4">
+                <p class="lead mb-3">Bu sayfayı görüntüleme veya bu işlemi yapma yetkiniz bulunmamaktadır.</p>
+                <p class="text-muted small mb-4">
+                    Farklı bir yetki düzeyine sahip hesapla giriş yapmak için çıkış yapıp tekrar oturum açabilirsiniz.
+                </p>
+                <a asp-controller="Home" asp-action="Index" class="btn btn-primary">Ana Sayfaya Dön</a>
+            </div>
+        </div>
+    </div>
+</div>

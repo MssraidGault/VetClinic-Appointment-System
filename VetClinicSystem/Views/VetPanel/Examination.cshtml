@@ -1,0 +1,77 @@
+@model ExaminationNoteViewModel
+@{
+    ViewData["Title"] = "Muayene Notu";
+}
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h2 class="mb-0">Muayene Notu ve Tamamlama</h2>
+    <a asp-action="Index" class="btn btn-secondary btn-sm">Veteriner Paneline Dön</a>
+</div>
+
+<div class="row g-4">
+    <div class="col-md-5">
+        <div class="card shadow-sm">
+            <div class="card-header bg-light">
+                <h6 class="mb-0">Randevu Özeti</h6>
+            </div>
+            <div class="card-body">
+                <dl class="row mb-0">
+                    <dt class="col-sm-4">Hasta</dt>
+                    <dd class="col-sm-8">@Model.PetName (@Model.PetSpecies)</dd>
+
+                    <dt class="col-sm-4">Sahibi</dt>
+                    <dd class="col-sm-8">@Model.OwnerName</dd>
+
+                    <dt class="col-sm-4">Hizmet</dt>
+                    <dd class="col-sm-8">@Model.ServiceName</dd>
+
+                    <dt class="col-sm-4">Tarih</dt>
+                    <dd class="col-sm-8">@Model.AppointmentDate.ToString("dd.MM.yyyy HH:mm")</dd>
+
+                    <dt class="col-sm-4">Durum</dt>
+                    <dd class="col-sm-8">
+                        <span class="badge @TurkishDateHelper.GetStatusBadgeClass(Model.CurrentStatus)">
+                            @TurkishDateHelper.GetStatusText(Model.CurrentStatus)
+                        </span>
+                    </dd>
+
+                    <dt class="col-sm-4">Sahip Notu</dt>
+                    <dd class="col-sm-8">@(string.IsNullOrWhiteSpace(Model.OwnerNotes) ? "-" : Model.OwnerNotes)</dd>
+                </dl>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-7">
+        <div class="card shadow-sm">
+            <div class="card-header bg-white">
+                <h6 class="mb-0">Hekim Muayene Bulguları</h6>
+            </div>
+            <div class="card-body">
+                <form asp-action="Examination" method="post">
+                    <input type="hidden" asp-for="AppointmentId" />
+                    <div asp-validation-summary="ModelOnly" class="alert alert-danger py-2"></div>
+
+                    <div class="mb-3">
+                        <label asp-for="ExaminationNotes" class="form-label"></label>
+                        <textarea asp-for="ExaminationNotes" rows="5" class="form-control" placeholder="Muayene bulgularını, teşhisi ve önerilen tedaviyi giriniz..."></textarea>
+                        <span asp-validation-for="ExaminationNotes" class="text-danger small"></span>
+                    </div>
+
+                    <p class="text-muted small">
+                        Muayene notu kaydedildiğinde randevu otomatik olarak <strong>Tamamlandı</strong> durumuna geçer.
+                    </p>
+
+                    <div class="d-flex gap-2">
+                        <button type="submit" class="btn btn-success">Kaydet ve Tamamla</button>
+                        <a asp-action="Index" class="btn btn-secondary">İptal</a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}
