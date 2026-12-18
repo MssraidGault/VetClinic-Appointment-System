@@ -1,0 +1,124 @@
+@model VaccinationIndexViewModel
+@{
+    ViewData["Title"] = User.IsInRole("Admin") || User.IsInRole("Veteriner") ? "Aşı Kayıtları" : "Aşı Kayıtlarım";
+    var today = DateTime.Today;
+    bool isAdminOrVet = User.IsInRole("Admin") || User.IsInRole("Veteriner");
+}
+
+<div class="d-flex flex-wrap justify-content-between align-items-center mb-4 gap-2">
+    <div>
+        <h2 class="mb-0">@ViewData["Title"]</h2>
+        <p class="text-muted mb-0">Geçmiş aşılar ve yaklaşan doz takibi</p>
+    </div>
+    <a asp-action="Create" asp-route-petId="@Model.SelectedPetId" class="btn btn-primary">+ Yeni Aşı Kaydı</a>
+</div>
+
+<div class="card shadow-sm mb-4">
+    <div class="card-body py-3">
+        <form method="get" asp-action="Index" class="row g-2 align-items-end">
+            <div class="col-md-6 col-lg-4">
+                <label for="petId" class="form-label small text-muted mb-1">Evcil Hayvana Göre Filtrele</label>
+                <select id="petId" name="petId" class="form-select form-select-sm" onchange="this.form.submit()">
+                    <option value="">Tüm Evcil Hayvanlar</option>
+                    @foreach (var opt in Model.PetFilterOptions)
+                    {
+                        <option value="@opt.Value" selected="@opt.Selected">@opt.Text</option>
+                    }
+                </select>
+            </div>
+            @if (Model.SelectedPetId.HasValue)
+            {
+                <div class="col-auto">
+                    <a asp-action="Index" class="btn btn-sm btn-outline-secondary">Filtreyi Temizle</a>
+                </div>
+            }
+        </form>
+    </div>
+</div>
+
+<div class="card shadow-sm">
+    <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0">
+            <thead class="table-light">
+                <tr>
+                    <th>Evcil Hayvan</th>
+                    @if (isAdminOrVet)
+                    {
+                        <th>Sahibi</th>
+                    }
+                    <th>Aşı Adı</th>
+                    <th>Uygulama Tarihi</th>
+                    <th>Sonraki Doz</th>
+                    <th>Durum</th>
+                    <th>Veteriner</th>
+                    <th class="text-end">İşlemler</th>
+                </tr>
+            </thead>
+            <tbody>
+                @if (Model.Records.Count == 0)
+                {
+                    <tr>
+                        <td colspan="@(isAdminOrVet ? 8 : 7)" class="text-center text-muted py-4">
+                            Kayıtlı aşı bilgisi bulunmamaktadır.
+                        </td>
+                    </tr>
+                }
+                else
+                {
+                    foreach (var item in Model.Records)
+                    {
+                        string badgeClass;
+                        string badgeText;
+                        if (item.NextDueDate.HasValue && item.NextDueDate.Value.Date < today)
+                        {
+                            badgeClass = "bg-danger";
+                            badgeText = "Gecikmiş";
+                        }
+                        else if (item.NextDueDate.HasValue && item.NextDueDate.Value.Date >= today)
+                        {
+                            badgeClass = "bg-warning text-dark";
+                            badgeText = "Yaklaşan";
+                        }
+                        else
+                        {
+                            badgeClass = "bg-success";
+                            badgeText = "Tamamlandı";
+                        }
+
+                        <tr>
+                            <td>
+                                <a asp-controller="Pets" asp-action="Details" asp-route-id="@item.PetId" class="fw-semibold text-decoration-none">
+                                    @item.Pet?.Name
+                                </a>
+                                <div class="small text-muted">@item.Pet?.Species</div>
+                            </td>
+                            @if (isAdminOrVet)
+                            {
+                                <td class="small">@item.Pet?.Owner?.FullName</td>
+                            }
+                            <td>
+                                <strong>@item.VaccineName</strong>
+                                @if (!string.IsNullOrWhiteSpace(item.Notes))
+                                {
+                                    <div class="small text-muted">@item.Notes</div>
+                                }
+                            </td>
+                            <td>@item.DateAdministered.ToString("dd.MM.yyyy")</td>
+                            <td>@(item.NextDueDate?.ToString("dd.MM.yyyy") ?? "-")</td>
+                            <td>
+                                <span class="badge @badgeClass">@badgeText</span>
+                            </td>
+                            <td class="small">
+                                @(item.Veterinarian is null ? "-" : $"{item.Veterinarian.Title} {item.Veterinarian.FullName}")
+                            </td>
+                            <td class="text-end text-nowrap">
+                                <a asp-action="Edit" asp-route-id="@item.Id" class="btn btn-sm btn-outline-primary">Düzenle</a>
+                                <a asp-action="Delete" asp-route-id="@item.Id" class="btn btn-sm btn-outline-danger">Sil</a>
+                            </td>
+                        </tr>
+                    }
+                }
+            </tbody>
+        </table>
+    </div>
+</div>

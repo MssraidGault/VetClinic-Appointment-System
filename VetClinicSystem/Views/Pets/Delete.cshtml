@@ -1,0 +1,35 @@
+@model Pet
+@{
+    ViewData["Title"] = "Evcil Hayvan Sil";
+}
+
+<h2 class="mb-3 text-danger">Evcil Hayvan Sil</h2>
+
+<div class="card border-danger shadow-sm">
+    <div class="card-body">
+        <p class="lead"><strong>@Model.Name</strong> (@Model.Species / @Model.Breed) kaydını silmek istediğinize emin misiniz?</p>
+
+        @if (Model.Appointments.Count > 0)
+        {
+            <div class="alert alert-warning">
+                Bu evcil hayvana bağlı <strong>@Model.Appointments.Count</strong> adet randevu bulunmaktadır. İlişkili randevular nedeniyle silme işlemi engellenecektir.
+            </div>
+        }
+
+        <dl class="row">
+            <dt class="col-sm-3">Doğum Tarihi</dt>
+            <dd class="col-sm-9">@Model.BirthDate.ToString("dd.MM.yyyy")</dd>
+
+            <dt class="col-sm-3">Ağırlık</dt>
+            <dd class="col-sm-9">@Model.WeightKg.ToString("0.##") kg</dd>
+
+            <dt class="col-sm-3">Aşı Kaydı</dt>
+            <dd class="col-sm-9">@Model.VaccinationRecords.Count adet (hayvan silinirse aşı kayıtları da silinir)</dd>
+        </dl>
+
+        <form asp-action="Delete" asp-route-id="@Model.Id" method="post" class="d-flex gap-2">
+            <button type="submit" class="btn btn-danger">Evet, Sil</button>
+            <a asp-action="Index" class="btn btn-secondary">Vazgeç</a>
+        </form>
+    </div>
+</div>

@@ -1,0 +1,80 @@
+@model PetFormViewModel
+@{
+    ViewData["Title"] = "Yeni Evcil Hayvan Ekle";
+}
+
+<h2 class="mb-3">Yeni Evcil Hayvan Ekle</h2>
+
+<div class="card shadow-sm">
+    <div class="card-body">
+        <form asp-action="Create" method="post" enctype="multipart/form-data">
+            <div asp-validation-summary="ModelOnly" class="alert alert-danger py-2"></div>
+
+            <div class="row g-3">
+                @if (User.IsInRole("Admin"))
+                {
+                    <div class="col-12">
+                        <label asp-for="OwnerId" class="form-label"></label>
+                        <select asp-for="OwnerId" asp-items="Model.OwnerOptions" class="form-select">
+                            <option value="">-- Hayvan Sahibi Seçiniz --</option>
+                        </select>
+                        <span asp-validation-for="OwnerId" class="text-danger small"></span>
+                    </div>
+                }
+
+                <div class="col-md-6">
+                    <label asp-for="Name" class="form-label"></label>
+                    <input asp-for="Name" class="form-control" placeholder="Örn: Pamuk" />
+                    <span asp-validation-for="Name" class="text-danger small"></span>
+                </div>
+
+                <div class="col-md-6">
+                    <label asp-for="Species" class="form-label"></label>
+                    <input asp-for="Species" class="form-control" list="speciesList" placeholder="Örn: Kedi, Köpek" />
+                    <datalist id="speciesList">
+                        <option value="Kedi"></option>
+                        <option value="Köpek"></option>
+                        <option value="Kuş"></option>
+                        <option value="Tavşan"></option>
+                        <option value="Hamster"></option>
+                        <option value="Egzotik"></option>
+                    </datalist>
+                    <span asp-validation-for="Species" class="text-danger small"></span>
+                </div>
+
+                <div class="col-md-6">
+                    <label asp-for="Breed" class="form-label"></label>
+                    <input asp-for="Breed" class="form-control" placeholder="Örn: British Shorthair" />
+                    <span asp-validation-for="Breed" class="text-danger small"></span>
+                </div>
+
+                <div class="col-md-3">
+                    <label asp-for="BirthDate" class="form-label"></label>
+                    <input asp-for="BirthDate" type="date" max="@DateTime.Today.ToString("yyyy-MM-dd")" class="form-control" />
+                    <span asp-validation-for="BirthDate" class="text-danger small"></span>
+                </div>
+
+                <div class="col-md-3">
+                    <label asp-for="WeightKg" class="form-label"></label>
+                    <input asp-for="WeightKg" type="number" step="0.1" min="0.1" max="200" class="form-control" />
+                    <span asp-validation-for="WeightKg" class="text-danger small"></span>
+                </div>
+
+                <div class="col-12">
+                    <label asp-for="Photo" class="form-label"></label>
+                    <input asp-for="Photo" type="file" accept=".jpg,.jpeg,.png,.webp" class="form-control" />
+                    <span asp-validation-for="Photo" class="text-danger small"></span>
+                </div>
+            </div>
+
+            <div class="mt-4 d-flex gap-2">
+                <button type="submit" class="btn btn-primary">Kaydet</button>
+                <a asp-action="Index" class="btn btn-secondary">İptal</a>
+            </div>
+        </form>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

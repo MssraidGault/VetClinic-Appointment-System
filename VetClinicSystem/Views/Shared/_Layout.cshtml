@@ -47,17 +47,52 @@
                             <li class="nav-item">
                                 <a class="nav-link" asp-controller="Veterinarians" asp-action="Index">Veterinerler</a>
                             </li>
+                            <li class="nav-item">
+                                <a class="nav-link" asp-controller="Pets" asp-action="Index">Evcil Hayvanlar</a>
+                            </li>
+                            <li class="nav-item">
+                                <a class="nav-link" asp-controller="Vaccinations" asp-action="Index">Aşılar</a>
+                            </li>
+                            <li class="nav-item">
+                                <a class="nav-link" asp-controller="Appointments" asp-action="Index">Randevular</a>
+                            </li>
                         }
-
-                        @if (User.IsInRole("Veteriner"))
+                        else if (User.IsInRole("Veteriner"))
                         {
                             <li class="nav-item">
                                 <a class="nav-link" asp-controller="VetPanel" asp-action="Index">Veteriner Paneli</a>
+                            </li>
+                            <li class="nav-item">
+                                <a class="nav-link" asp-controller="Pets" asp-action="Index">Evcil Hayvanlar</a>
+                            </li>
+                            <li class="nav-item">
+                                <a class="nav-link" asp-controller="Vaccinations" asp-action="Index">Aşı Kayıtları</a>
+                            </li>
+                        }
+                        else if (User.IsInRole("Uye"))
+                        {
+                            <li class="nav-item">
+                                <a class="nav-link" asp-controller="Pets" asp-action="Index">Evcil Hayvanlarım</a>
+                            </li>
+                            <li class="nav-item">
+                                <a class="nav-link" asp-controller="Vaccinations" asp-action="Index">Aşı Kayıtlarım</a>
+                            </li>
+                            <li class="nav-item">
+                                <a class="nav-link" asp-controller="Appointments" asp-action="Index">Randevularım</a>
                             </li>
                         }
                     </ul>
 
                     <ul class="navbar-nav ms-auto align-items-lg-center gap-2">
+                        @if (User.IsInRole("Uye"))
+                        {
+                            <li class="nav-item">
+                                <a class="btn btn-warning btn-sm fw-semibold text-dark" asp-controller="Appointments" asp-action="Create">
+                                    + Randevu Al
+                                </a>
+                            </li>
+                        }
+
                         @if (User.Identity?.IsAuthenticated == true)
                         {
                             <li class="nav-item">

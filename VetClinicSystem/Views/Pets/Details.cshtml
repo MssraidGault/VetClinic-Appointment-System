@@ -1,0 +1,202 @@
+@model PetDetailsViewModel
+@{
+    ViewData["Title"] = Model.Pet.Name;
+    bool isAdmin = User.IsInRole("Admin");
+    bool isVet = User.IsInRole("Veteriner");
+}
+
+<div class="d-flex flex-wrap justify-content-between align-items-center mb-4 gap-2">
+    <div>
+        <h2 class="mb-0">@Model.Pet.Name</h2>
+        <p class="text-muted mb-0">@Model.Pet.Species &bull; @Model.Pet.Breed</p>
+    </div>
+    <div class="d-flex flex-wrap gap-2">
+        <a asp-controller="Vaccinations" asp-action="Create" asp-route-petId="@Model.Pet.Id" class="btn btn-success btn-sm">+ Aşı Kaydı Ekle</a>
+        @if (!isVet)
+        {
+            <a asp-controller="Appointments" asp-action="Create" asp-route-petId="@Model.Pet.Id" class="btn btn-primary btn-sm">+ Randevu Al</a>
+            <a asp-action="Edit" asp-route-id="@Model.Pet.Id" class="btn btn-outline-primary btn-sm">Düzenle</a>
+            <a asp-action="Delete" asp-route-id="@Model.Pet.Id" class="btn btn-outline-danger btn-sm">Sil</a>
+        }
+        <a asp-action="Index" class="btn btn-secondary btn-sm">Listeye Dön</a>
+    </div>
+</div>
+
+<div class="row g-4 mb-4">
+    <div class="col-lg-4">
+        <div class="card shadow-sm h-100">
+            <div class="card-body text-center">
+                @if (!string.IsNullOrWhiteSpace(Model.Pet.PhotoPath))
+                {
+                    <img src="@Model.Pet.PhotoPath" alt="@Model.Pet.Name"
+                         class="img-fluid rounded mb-3 border object-fit-cover"
+                         style="max-height: 240px; width: 100%;" />
+                }
+                else
+                {
+                    <div class="rounded bg-primary bg-opacity-10 text-primary d-flex align-items-center justify-content-center mx-auto mb-3"
+                         style="height: 180px;">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="72" height="72" fill="currentColor" viewBox="0 0 16 16" aria-hidden="true">
+                            <path d="M5.5 3.5a1.5 1.5 0 1 1-3 0 1.5 1.5 0 0 1 3 0m8 0a1.5 1.5 0 1 1-3 0 1.5 1.5 0 0 1 3 0M2.5 7.5a1.5 1.5 0 1 1 0-3 1.5 1.5 0 0 1 0 3m11 0a1.5 1.5 0 1 1 0-3 1.5 1.5 0 0 1 0 3M8 7c-2.2 0-4 2-4 4 0 1.4 1.2 2.5 2.6 2.5.7 0 1.1-.3 1.4-.3s.7.3 1.4.3c1.4 0 2.6-1.1 2.6-2.5 0-2-1.8-4-4-4" />
+                        </svg>
+                    </div>
+                }
+
+                <dl class="row text-start small mb-0">
+                    <dt class="col-5">Tür / Irk</dt>
+                    <dd class="col-7">@Model.Pet.Species / @Model.Pet.Breed</dd>
+
+                    <dt class="col-5">Doğum Tarihi</dt>
+                    <dd class="col-7">@Model.Pet.BirthDate.ToString("dd.MM.yyyy")</dd>
+
+                    <dt class="col-5">Ağırlık</dt>
+                    <dd class="col-7">@Model.Pet.WeightKg.ToString("0.##") kg</dd>
+
+                    @if (isAdmin || isVet)
+                    {
+                        <dt class="col-5">Sahibi</dt>
+                        <dd class="col-7">@(Model.Pet.Owner?.FullName ?? "-")</dd>
+                    }
+                </dl>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-8">
+        <div class="card shadow-sm mb-4">
+            <div class="card-header bg-white d-flex justify-content-between align-items-center">
+                <h5 class="mb-0">Yaklaşan Aşılar</h5>
+                <span class="badge bg-info text-dark">
+                    @(Model.VaccinationSchedule?.UpcomingVaccinations.Count ?? 0) yaklaşan
+                </span>
+            </div>
+            <div class="table-responsive">
+                <table class="table table-sm align-middle mb-0">
+                    <thead class="table-light">
+                        <tr>
+                            <th>Aşı Adı</th>
+                            <th>Sonraki Doz Tarihi</th>
+                            <th>Uygulayan</th>
+                            <th>Durum</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @if (Model.VaccinationSchedule is null || Model.VaccinationSchedule.UpcomingVaccinations.Count == 0)
+                        {
+                            <tr>
+                                <td colspan="4" class="text-center text-muted py-3">Yaklaşan aşı dozu bulunmamaktadır.</td>
+                            </tr>
+                        }
+                        else
+                        {
+                            foreach (var v in Model.VaccinationSchedule.UpcomingVaccinations)
+                            {
+                                <tr>
+                                    <td class="fw-semibold">@v.VaccineName</td>
+                                    <td>@v.NextDueDate?.ToString("dd.MM.yyyy")</td>
+                                    <td class="small">@(v.VeterinarianName ?? "-")</td>
+                                    <td><span class="badge bg-warning text-dark">@v.Status</span></td>
+                                </tr>
+                            }
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <div class="card shadow-sm">
+            <div class="card-header bg-white d-flex justify-content-between align-items-center">
+                <h5 class="mb-0">Aşı Geçmişi</h5>
+                <a asp-controller="Vaccinations" asp-action="Index" asp-route-petId="@Model.Pet.Id" class="btn btn-sm btn-outline-secondary">Tüm Aşıları Yönet</a>
+            </div>
+            <div class="table-responsive">
+                <table class="table table-sm table-hover align-middle mb-0">
+                    <thead class="table-light">
+                        <tr>
+                            <th>Aşı Adı</th>
+                            <th>Uygulama</th>
+                            <th>Sonraki Doz</th>
+                            <th>Hekim</th>
+                            <th>Durum</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @if (Model.VaccinationSchedule is null || Model.VaccinationSchedule.PastVaccinations.Count == 0)
+                        {
+                            <tr>
+                                <td colspan="5" class="text-center text-muted py-3">Henüz aşı kaydı bulunmamaktadır.</td>
+                            </tr>
+                        }
+                        else
+                        {
+                            foreach (var v in Model.VaccinationSchedule.PastVaccinations)
+                            {
+                                <tr>
+                                    <td>
+                                        <strong>@v.VaccineName</strong>
+                                        @if (!string.IsNullOrWhiteSpace(v.Notes))
+                                        {
+                                            <div class="small text-muted">@v.Notes</div>
+                                        }
+                                    </td>
+                                    <td>@v.DateAdministered.ToString("dd.MM.yyyy")</td>
+                                    <td>@(v.NextDueDate?.ToString("dd.MM.yyyy") ?? "-")</td>
+                                    <td class="small">@(v.VeterinarianName ?? "-")</td>
+                                    <td>
+                                        <span class="badge @(v.Status == "Gecikmiş" ? "bg-danger" : "bg-success")">@v.Status</span>
+                                    </td>
+                                </tr>
+                            }
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="card shadow-sm">
+    <div class="card-header bg-white">
+        <h5 class="mb-0">Son Randevular</h5>
+    </div>
+    <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0">
+            <thead class="table-light">
+                <tr>
+                    <th>Tarih / Saat</th>
+                    <th>Hizmet</th>
+                    <th>Veteriner</th>
+                    <th>Ücret</th>
+                    <th>Durum</th>
+                    <th>Muayene Notu</th>
+                </tr>
+            </thead>
+            <tbody>
+                @if (Model.RecentAppointments.Count == 0)
+                {
+                    <tr>
+                        <td colspan="6" class="text-center text-muted py-3">Henüz randevu kaydı yok.</td>
+                    </tr>
+                }
+                else
+                {
+                    foreach (var a in Model.RecentAppointments)
+                    {
+                        <tr>
+                            <td>@a.AppointmentDate.ToString("dd.MM.yyyy HH:mm")</td>
+                            <td>@a.Service?.Name</td>
+                            <td>@a.Veterinarian?.Title @a.Veterinarian?.FullName</td>
+                            <td>@a.Price.ToString("N2") TL</td>
+                            <td>
+                                <span class="badge @TurkishDateHelper.GetStatusBadgeClass(a.Status)">
+                                    @TurkishDateHelper.GetStatusText(a.Status)
+                                </span>
+                            </td>
+                            <td class="small text-muted">@(string.IsNullOrWhiteSpace(a.ExaminationNotes) ? "-" : a.ExaminationNotes)</td>
+                        </tr>
+                    }
+                }
+            </tbody>
+        </table>
+    </div>
+</div>

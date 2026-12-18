@@ -15,17 +15,31 @@
                 @if (User.Identity?.IsAuthenticated != true)
                 {
                     <div class="d-flex flex-wrap gap-2">
-                        <a asp-controller="Account" asp-action="Register" class="btn btn-primary px-4">Hemen Kayıt Ol</a>
+                        <a asp-controller="Account" asp-action="Register" class="btn btn-primary px-4">Hemen Üye Ol &amp; Randevu Al</a>
                         <a asp-controller="Account" asp-action="Login" class="btn btn-outline-primary px-4">Giriş Yap</a>
                     </div>
                 }
                 else if (User.IsInRole("Admin"))
                 {
-                    <a asp-controller="Admin" asp-action="Index" class="btn btn-primary px-4">Admin Paneline Git</a>
+                    <div class="d-flex flex-wrap gap-2">
+                        <a asp-controller="Admin" asp-action="Index" class="btn btn-primary px-4">Admin Paneline Git</a>
+                        <a asp-controller="Appointments" asp-action="Index" class="btn btn-outline-primary px-4">Tüm Randevular</a>
+                    </div>
                 }
                 else if (User.IsInRole("Veteriner"))
                 {
-                    <a asp-controller="VetPanel" asp-action="Index" class="btn btn-primary px-4">Veteriner Paneline Git</a>
+                    <div class="d-flex flex-wrap gap-2">
+                        <a asp-controller="VetPanel" asp-action="Index" class="btn btn-primary px-4">Veteriner Paneline Git</a>
+                        <a asp-controller="Pets" asp-action="Index" class="btn btn-outline-primary px-4">Evcil Hayvanlar</a>
+                    </div>
+                }
+                else
+                {
+                    <div class="d-flex flex-wrap gap-2">
+                        <a asp-controller="Appointments" asp-action="Create" class="btn btn-primary px-4">+ Randevu Al</a>
+                        <a asp-controller="Pets" asp-action="Index" class="btn btn-outline-primary px-4">Evcil Hayvanlarım</a>
+                        <a asp-controller="Appointments" asp-action="Index" class="btn btn-outline-secondary px-4">Randevularım</a>
+                    </div>
                 }
             </div>
 

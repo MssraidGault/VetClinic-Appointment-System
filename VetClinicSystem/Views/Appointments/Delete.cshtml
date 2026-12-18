@@ -1,0 +1,43 @@
+@model Appointment
+@{
+    ViewData["Title"] = $"Randevu Sil #{Model.Id}";
+    bool isAdmin = User.IsInRole("Admin");
+    bool restrictedForMember = !isAdmin && (Model.Status == AppointmentStatus.Onaylandi || Model.Status == AppointmentStatus.Tamamlandi);
+}
+
+<h2 class="mb-3 text-danger">Randevu Sil #@Model.Id</h2>
+
+<div class="card border-danger shadow-sm">
+    <div class="card-body">
+        <p class="lead">
+            <strong>@Model.Pet?.Name</strong> için <strong>@Model.AppointmentDate.ToString("dd.MM.yyyy HH:mm")</strong> tarihli randevuyu silmek istediğinize emin misiniz?
+        </p>
+
+        @if (restrictedForMember)
+        {
+            <div class="alert alert-warning">
+                Onaylanmış veya tamamlanmış randevular doğrudan silinemez. Onaylanmış randevunuzu önce iptal edebilirsiniz.
+            </div>
+        }
+
+        <dl class="row">
+            <dt class="col-sm-3">Hizmet</dt>
+            <dd class="col-sm-9">@Model.Service?.Name (@Model.DurationMinutes dk)</dd>
+
+            <dt class="col-sm-3">Veteriner</dt>
+            <dd class="col-sm-9">@Model.Veterinarian?.Title @Model.Veterinarian?.FullName</dd>
+
+            <dt class="col-sm-3">Durum</dt>
+            <dd class="col-sm-9">
+                <span class="badge @TurkishDateHelper.GetStatusBadgeClass(Model.Status)">
+                    @TurkishDateHelper.GetStatusText(Model.Status)
+                </span>
+            </dd>
+        </dl>
+
+        <form asp-action="Delete" asp-route-id="@Model.Id" method="post" class="d-flex gap-2">
+            <button type="submit" class="btn btn-danger">Evet, Sil</button>
+            <a asp-action="Index" class="btn btn-secondary">Vazgeç</a>
+        </form>
+    </div>
+</div>

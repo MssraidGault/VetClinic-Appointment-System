@@ -1,0 +1,93 @@
+@model Appointment
+@{
+    ViewData["Title"] = $"Randevu Detayı #{Model.Id}";
+    bool isAdmin = User.IsInRole("Admin");
+    bool isVet = User.IsInRole("Veteriner");
+    bool canEdit = isAdmin || (!isVet && Model.Status == AppointmentStatus.Bekliyor);
+    bool canCancel = !isAdmin && !isVet && (Model.Status == AppointmentStatus.Bekliyor || Model.Status == AppointmentStatus.Onaylandi);
+}
+
+<div class="d-flex flex-wrap justify-content-between align-items-center mb-3 gap-2">
+    <div>
+        <h2 class="mb-0">Randevu Detayı #@Model.Id</h2>
+        <span class="badge @TurkishDateHelper.GetStatusBadgeClass(Model.Status) mt-1">
+            @TurkishDateHelper.GetStatusText(Model.Status)
+        </span>
+    </div>
+    <div class="d-flex gap-2">
+        @if (canEdit)
+        {
+            <a asp-action="Edit" asp-route-id="@Model.Id" class="btn btn-primary btn-sm">Düzenle</a>
+        }
+        @if (canCancel)
+        {
+            <form asp-action="Cancel" asp-route-id="@Model.Id" method="post" class="d-inline">
+                <button type="submit" class="btn btn-warning btn-sm">İptal Et</button>
+            </form>
+        }
+        <a asp-action="Index" class="btn btn-secondary btn-sm">Listeye Dön</a>
+    </div>
+</div>
+
+<div class="row g-4">
+    <div class="col-lg-7">
+        <div class="card shadow-sm">
+            <div class="card-header bg-white">
+                <h5 class="mb-0">Randevu Bilgileri</h5>
+            </div>
+            <div class="card-body">
+                <dl class="row mb-0">
+                    <dt class="col-sm-4">Evcil Hayvan</dt>
+                    <dd class="col-sm-8">
+                        <a asp-controller="Pets" asp-action="Details" asp-route-id="@Model.PetId" class="text-decoration-none fw-semibold">
+                            @Model.Pet?.Name
+                        </a>
+                        (@Model.Pet?.Species / @Model.Pet?.Breed)
+                    </dd>
+
+                    <dt class="col-sm-4">Hayvan Sahibi</dt>
+                    <dd class="col-sm-8">@Model.Owner?.FullName</dd>
+
+                    <dt class="col-sm-4">Hizmet</dt>
+                    <dd class="col-sm-8">@Model.Service?.Name</dd>
+
+                    <dt class="col-sm-4">Veteriner Hekim</dt>
+                    <dd class="col-sm-8">@Model.Veterinarian?.Title @Model.Veterinarian?.FullName (@Model.Veterinarian?.Specialty)</dd>
+
+                    <dt class="col-sm-4">Tarih / Saat</dt>
+                    <dd class="col-sm-8">
+                        @Model.AppointmentDate.ToString("dd.MM.yyyy HH:mm") &ndash; @Model.AppointmentDate.AddMinutes(Model.DurationMinutes).ToString("HH:mm")
+                        (@Model.DurationMinutes dk)
+                    </dd>
+
+                    <dt class="col-sm-4">Ücret</dt>
+                    <dd class="col-sm-8">@Model.Price.ToString("N2") ₺</dd>
+
+                    <dt class="col-sm-4">Sahip Notu</dt>
+                    <dd class="col-sm-8">@(string.IsNullOrWhiteSpace(Model.OwnerNotes) ? "-" : Model.OwnerNotes)</dd>
+
+                    <dt class="col-sm-4">Oluşturulma</dt>
+                    <dd class="col-sm-8 text-muted small">@Model.CreatedAt.ToString("dd.MM.yyyy HH:mm")</dd>
+                </dl>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-5">
+        <div class="card shadow-sm h-100 @(string.IsNullOrWhiteSpace(Model.ExaminationNotes) ? "" : "border-success")">
+            <div class="card-header @(string.IsNullOrWhiteSpace(Model.ExaminationNotes) ? "bg-light" : "bg-success text-white")">
+                <h5 class="mb-0">Hekim Muayene Notu</h5>
+            </div>
+            <div class="card-body">
+                @if (string.IsNullOrWhiteSpace(Model.ExaminationNotes))
+                {
+                    <p class="text-muted mb-0">Henüz muayene notu girilmemiştir.</p>
+                }
+                else
+                {
+                    <p class="mb-0" style="white-space: pre-line;">@Model.ExaminationNotes</p>
+                }
+            </div>
+        </div>
+    </div>
+</div>

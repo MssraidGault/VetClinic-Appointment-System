@@ -1,0 +1,30 @@
+@model VaccinationRecord
+@{
+    ViewData["Title"] = "Aşı Kaydı Sil";
+}
+
+<h2 class="mb-3 text-danger">Aşı Kaydı Sil</h2>
+
+<div class="card border-danger shadow-sm">
+    <div class="card-body">
+        <p class="lead">
+            <strong>@Model.Pet?.Name</strong> için kayıtlı <strong>@Model.VaccineName</strong> aşısını silmek istediğinize emin misiniz?
+        </p>
+
+        <dl class="row">
+            <dt class="col-sm-3">Uygulama Tarihi</dt>
+            <dd class="col-sm-9">@Model.DateAdministered.ToString("dd.MM.yyyy")</dd>
+
+            <dt class="col-sm-3">Sonraki Doz</dt>
+            <dd class="col-sm-9">@(Model.NextDueDate?.ToString("dd.MM.yyyy") ?? "-")</dd>
+
+            <dt class="col-sm-3">Uygulayan</dt>
+            <dd class="col-sm-9">@(Model.Veterinarian is null ? "-" : $"{Model.Veterinarian.Title} {Model.Veterinarian.FullName}")</dd>
+        </dl>
+
+        <form asp-action="Delete" asp-route-id="@Model.Id" method="post" class="d-flex gap-2">
+            <button type="submit" class="btn btn-danger">Evet, Sil</button>
+            <a asp-action="Index" asp-route-petId="@Model.PetId" class="btn btn-secondary">Vazgeç</a>
+        </form>
+    </div>
+</div>

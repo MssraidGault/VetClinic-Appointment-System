@@ -1,0 +1,145 @@
+@model AppointmentIndexViewModel
+@{
+    bool isAdmin = User.IsInRole("Admin");
+    bool isVet = User.IsInRole("Veteriner");
+    ViewData["Title"] = isAdmin ? "Tüm Randevular" : "Randevularım";
+}
+
+<div class="d-flex flex-wrap justify-content-between align-items-center mb-4 gap-2">
+    <div>
+        <h2 class="mb-0">@ViewData["Title"]</h2>
+        <p class="text-muted mb-0">Randevu geçmişi, onay durumları ve muayene notları</p>
+    </div>
+    @if (!isVet)
+    {
+        <a asp-action="Create" class="btn btn-primary">+ Yeni Randevu Al</a>
+    }
+</div>
+
+<div class="mb-3">
+    <div class="btn-group flex-wrap" role="group" aria-label="Durum Filtresi">
+        <a asp-action="Index"
+           class="btn btn-sm @(Model.SelectedStatus is null ? "btn-primary" : "btn-outline-primary")">
+            Tümü
+        </a>
+        <a asp-action="Index" asp-route-status="@AppointmentStatus.Bekliyor"
+           class="btn btn-sm @(Model.SelectedStatus == AppointmentStatus.Bekliyor ? "btn-warning" : "btn-outline-warning text-dark")">
+            Bekliyor
+        </a>
+        <a asp-action="Index" asp-route-status="@AppointmentStatus.Onaylandi"
+           class="btn btn-sm @(Model.SelectedStatus == AppointmentStatus.Onaylandi ? "btn-primary" : "btn-outline-primary")">
+            Onaylandı
+        </a>
+        <a asp-action="Index" asp-route-status="@AppointmentStatus.Tamamlandi"
+           class="btn btn-sm @(Model.SelectedStatus == AppointmentStatus.Tamamlandi ? "btn-success" : "btn-outline-success")">
+            Tamamlandı
+        </a>
+        <a asp-action="Index" asp-route-status="@AppointmentStatus.Reddedildi"
+           class="btn btn-sm @(Model.SelectedStatus == AppointmentStatus.Reddedildi ? "btn-danger" : "btn-outline-danger")">
+            Reddedildi
+        </a>
+        <a asp-action="Index" asp-route-status="@AppointmentStatus.IptalEdildi"
+           class="btn btn-sm @(Model.SelectedStatus == AppointmentStatus.IptalEdildi ? "btn-secondary" : "btn-outline-secondary")">
+            İptal Edildi
+        </a>
+    </div>
+</div>
+
+<div class="card shadow-sm">
+    <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0">
+            <thead class="table-light">
+                <tr>
+                    <th>Tarih / Saat</th>
+                    <th>Evcil Hayvan</th>
+                    @if (isAdmin || isVet)
+                    {
+                        <th>Sahibi</th>
+                    }
+                    <th>Hizmet</th>
+                    <th>Süre</th>
+                    <th>Ücret</th>
+                    <th>Veteriner</th>
+                    <th>Durum</th>
+                    <th>Muayene Notu</th>
+                    <th class="text-end">İşlemler</th>
+                </tr>
+            </thead>
+            <tbody>
+                @if (Model.Appointments.Count == 0)
+                {
+                    <tr>
+                        <td colspan="@(isAdmin || isVet ? 10 : 9)" class="text-center text-muted py-4">
+                            Bu kritere uygun randevu bulunmamaktadır.
+                        </td>
+                    </tr>
+                }
+                else
+                {
+                    foreach (var item in Model.Appointments)
+                    {
+                        bool canEdit = isAdmin || (!isVet && item.Status == AppointmentStatus.Bekliyor);
+                        bool canCancel = !isAdmin && !isVet && (item.Status == AppointmentStatus.Bekliyor || item.Status == AppointmentStatus.Onaylandi);
+                        bool canDelete = isAdmin || (!isVet && (item.Status == AppointmentStatus.Bekliyor || item.Status == AppointmentStatus.IptalEdildi || item.Status == AppointmentStatus.Reddedildi));
+
+                        <tr>
+                            <td class="text-nowrap">
+                                <strong>@item.AppointmentDate.ToString("dd.MM.yyyy")</strong><br />
+                                <small class="text-muted">@item.AppointmentDate.ToString("HH:mm")</small>
+                            </td>
+                            <td>
+                                <strong>@item.Pet?.Name</strong>
+                                <div class="small text-muted">@item.Pet?.Species</div>
+                            </td>
+                            @if (isAdmin || isVet)
+                            {
+                                <td class="small">@item.Owner?.FullName</td>
+                            }
+                            <td>@item.Service?.Name</td>
+                            <td class="text-nowrap">@item.DurationMinutes dk</td>
+                            <td class="text-nowrap">@item.Price.ToString("N2") ₺</td>
+                            <td class="small">@item.Veterinarian?.Title @item.Veterinarian?.FullName</td>
+                            <td>
+                                <span class="badge @TurkishDateHelper.GetStatusBadgeClass(item.Status)">
+                                    @TurkishDateHelper.GetStatusText(item.Status)
+                                </span>
+                            </td>
+                            <td class="small" style="max-width: 200px;">
+                                @if (!string.IsNullOrWhiteSpace(item.ExaminationNotes))
+                                {
+                                    var summary = item.ExaminationNotes.Length > 70
+                                        ? item.ExaminationNotes.Substring(0, 70) + "..."
+                                        : item.ExaminationNotes;
+                                    <span class="text-success">@summary</span>
+                                }
+                                else
+                                {
+                                    <span class="text-muted">-</span>
+                                }
+                            </td>
+                            <td class="text-end text-nowrap">
+                                <div class="d-inline-flex gap-1">
+                                    <a asp-action="Details" asp-route-id="@item.Id" class="btn btn-sm btn-outline-info">Detay</a>
+                                    @if (canEdit)
+                                    {
+                                        <a asp-action="Edit" asp-route-id="@item.Id" class="btn btn-sm btn-outline-primary">Düzenle</a>
+                                    }
+                                    @if (canCancel)
+                                    {
+                                        <form asp-action="Cancel" asp-route-id="@item.Id" method="post" class="d-inline">
+                                            <button type="submit" class="btn btn-sm btn-outline-warning text-dark">İptal</button>
+                                        </form>
+                                    }
+                                    @if (canDelete)
+                                    {
+                                        <a asp-action="Delete" asp-route-id="@item.Id" class="btn btn-sm btn-outline-danger">Sil</a>
+                                    }
+                                </div>
+                            </td>
+                        </tr>
+                    }
+                }
+            </tbody>
+        </table>
+    </div>
+</div>

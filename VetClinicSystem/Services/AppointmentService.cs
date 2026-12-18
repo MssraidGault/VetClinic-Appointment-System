@@ -333,4 +333,164 @@ public class AppointmentService
 
         return ServiceResult<Appointment>.Ok(appointment);
     }
+
+    public async Task<ServiceResult<Appointment>> UpdateAppointmentAsync(
+        int appointmentId,
+        string actorUserId,
+        bool isAdmin,
+        int petId,
+        int serviceId,
+        int veterinarianId,
+        DateTime appointmentDate,
+        string? ownerNotes)
+    {
+        var appointment = await _context.Appointments
+            .FirstOrDefaultAsync(a => a.Id == appointmentId);
+
+        if (appointment is null)
+        {
+            return ServiceResult<Appointment>.NotFound("Randevu bulunamadı.");
+        }
+
+        if (!isAdmin)
+        {
+            if (appointment.OwnerId != actorUserId)
+            {
+                return ServiceResult<Appointment>.Forbidden("Sadece kendi randevularınızı düzenleyebilirsiniz.");
+            }
+
+            if (appointment.Status != AppointmentStatus.Bekliyor)
+            {
+                return ServiceResult<Appointment>.Fail("Sadece 'Bekliyor' durumundaki randevular düzenlenebilir.");
+            }
+        }
+
+        var pet = await _context.Pets.FirstOrDefaultAsync(p => p.Id == petId);
+        if (pet is null)
+        {
+            return ServiceResult<Appointment>.NotFound("Evcil hayvan bulunamadı.");
+        }
+
+        if (pet.OwnerId != appointment.OwnerId)
+        {
+            return ServiceResult<Appointment>.Forbidden("Seçilen evcil hayvan randevu sahibine ait değildir.");
+        }
+
+        var service = await _context.Services
+            .FirstOrDefaultAsync(s => s.Id == serviceId && s.IsActive);
+
+        if (service is null)
+        {
+            return ServiceResult<Appointment>.Fail("Seçilen hizmet bulunamadı veya aktif değil.");
+        }
+
+        var veterinarian = await _context.Veterinarians
+            .Include(v => v.VeterinarianServices)
+            .Include(v => v.Availabilities)
+            .FirstOrDefaultAsync(v => v.Id == veterinarianId && v.IsActive);
+
+        if (veterinarian is null)
+        {
+            return ServiceResult<Appointment>.Fail("Seçilen veteriner hekim bulunamadı veya aktif değil.");
+        }
+
+        if (!veterinarian.VeterinarianServices.Any(vs => vs.ServiceId == serviceId))
+        {
+            return ServiceResult<Appointment>.Fail("Seçilen veteriner hekim bu hizmeti vermemektedir.");
+        }
+
+        if (appointmentDate <= DateTime.Now)
+        {
+            return ServiceResult<Appointment>.Fail("Geçmiş bir tarih veya saat için randevu planlanamaz.");
+        }
+
+        var startTime = appointmentDate.TimeOfDay;
+        var endTime = startTime.Add(TimeSpan.FromMinutes(service.DurationMinutes));
+
+        bool isWithinAvailability = endTime < TimeSpan.FromDays(1)
+            && veterinarian.Availabilities.Any(a =>
+                a.IsActive
+                && a.DayOfWeek == appointmentDate.DayOfWeek
+                && a.StartTime <= startTime
+                && endTime <= a.EndTime);
+
+        if (!isWithinAvailability)
+        {
+            return ServiceResult<Appointment>.Fail("Seçilen hekim bu gün ve saat aralığında müsait değildir.");
+        }
+
+        var dayStart = appointmentDate.Date;
+        var dayEnd = dayStart.AddDays(1);
+        var newStart = appointmentDate;
+        var newEnd = appointmentDate.AddMinutes(service.DurationMinutes);
+
+        var dayAppointments = await _context.Appointments
+            .Where(a => a.Id != appointmentId
+                        && a.VeterinarianId == veterinarianId
+                        && a.AppointmentDate >= dayStart
+                        && a.AppointmentDate < dayEnd
+                        && a.Status != AppointmentStatus.Reddedildi
+                        && a.Status != AppointmentStatus.IptalEdildi)
+            .ToListAsync();
+
+        var conflict = dayAppointments.FirstOrDefault(a =>
+        {
+            var existingStart = a.AppointmentDate;
+            var existingEnd = a.AppointmentDate.AddMinutes(a.DurationMinutes);
+            return existingStart < newEnd && newStart < existingEnd;
+        });
+
+        if (conflict is not null)
+        {
+            var conflictStart = conflict.AppointmentDate.ToString("HH:mm");
+            var conflictEnd = conflict.AppointmentDate.AddMinutes(conflict.DurationMinutes).ToString("HH:mm");
+            return ServiceResult<Appointment>.Fail(
+                $"Seçilen hekimin {conflictStart} - {conflictEnd} saatleri arasında başka bir randevusu bulunmaktadır.");
+        }
+
+        appointment.PetId = petId;
+        appointment.ServiceId = serviceId;
+        appointment.VeterinarianId = veterinarianId;
+        appointment.AppointmentDate = appointmentDate;
+        appointment.DurationMinutes = service.DurationMinutes;
+        appointment.Price = service.Price;
+        appointment.OwnerNotes = string.IsNullOrWhiteSpace(ownerNotes) ? null : ownerNotes.Trim();
+
+        await _context.SaveChangesAsync();
+        return ServiceResult<Appointment>.Ok(appointment);
+    }
+
+    public async Task<ServiceResult> DeleteAppointmentAsync(int appointmentId, string actorUserId, bool isAdmin)
+    {
+        var appointment = await _context.Appointments
+            .FirstOrDefaultAsync(a => a.Id == appointmentId);
+
+        if (appointment is null)
+        {
+            return ServiceResult.NotFound("Randevu bulunamadı.");
+        }
+
+        if (!isAdmin)
+        {
+            if (appointment.OwnerId != actorUserId)
+            {
+                return ServiceResult.Forbidden("Sadece kendi randevularınızı silebilirsiniz.");
+            }
+
+            bool canDelete = appointment.Status == AppointmentStatus.Bekliyor
+                             || appointment.Status == AppointmentStatus.IptalEdildi
+                             || appointment.Status == AppointmentStatus.Reddedildi;
+
+            if (!canDelete)
+            {
+                return ServiceResult.Fail(
+                    "Onaylanmış veya tamamlanmış randevular doğrudan silinemez. Onaylanmış randevunuzu önce iptal edebilirsiniz.");
+            }
+        }
+
+        _context.Appointments.Remove(appointment);
+        await _context.SaveChangesAsync();
+
+        return ServiceResult.Ok();
+    }
 }
