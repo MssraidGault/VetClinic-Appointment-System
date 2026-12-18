@@ -10,87 +10,95 @@
 <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>@ViewData["Title"] - PatiDost Veteriner Kliniği</title>
+    <title>@ViewData["Title"] - Gültaşlar Veteriner Kliniği</title>
     <script type="importmap"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
     <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
     <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
     <link rel="stylesheet" href="~/VetClinicSystem.styles.css" asp-append-version="true" />
 </head>
-<body class="bg-light d-flex flex-column min-vh-100">
+<body class="d-flex flex-column min-vh-100">
     <header>
-        <nav class="navbar navbar-expand-lg navbar-dark bg-primary shadow-sm mb-4">
-            <div class="container">
-                <a class="navbar-brand fw-bold" asp-controller="Home" asp-action="Index">
-                    PatiDost Veteriner Kliniği
+        <nav class="navbar navbar-expand-lg navbar-light gv-navbar py-2 mb-4">
+            <div class="container-fluid px-3 px-xl-4">
+                <a class="navbar-brand gv-brand text-nowrap me-3" asp-controller="Home" asp-action="Index">
+                    <span class="gv-brand-icon" aria-hidden="true">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="19" height="19" fill="currentColor" viewBox="0 0 16 16">
+                            <path d="M5.5 3.5a1.5 1.5 0 1 1-3 0 1.5 1.5 0 0 1 3 0m8 0a1.5 1.5 0 1 1-3 0 1.5 1.5 0 0 1 3 0M2.5 7.5a1.5 1.5 0 1 1 0-3 1.5 1.5 0 0 1 0 3m11 0a1.5 1.5 0 1 1 0-3 1.5 1.5 0 0 1 0 3M8 7c-2.2 0-4 2-4 4 0 1.4 1.2 2.5 2.6 2.5.7 0 1.1-.3 1.4-.3s.7.3 1.4.3c1.4 0 2.6-1.1 2.6-2.5 0-2-1.8-4-4-4" />
+                        </svg>
+                    </span>
+                    <span>Gültaşlar Vet</span>
                 </a>
                 <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#mainNavbar"
                         aria-controls="mainNavbar" aria-expanded="false" aria-label="Menüyü aç/kapat">
                     <span class="navbar-toggler-icon"></span>
                 </button>
                 <div class="collapse navbar-collapse" id="mainNavbar">
-                    <ul class="navbar-nav me-auto mb-2 mb-lg-0">
+                    <ul class="navbar-nav me-auto mb-2 mb-lg-0 align-items-lg-center">
                         <li class="nav-item">
-                            <a class="nav-link" asp-controller="Home" asp-action="Index">Ana Sayfa</a>
+                            <a class="nav-link text-nowrap" asp-controller="Home" asp-action="Index">Ana Sayfa</a>
                         </li>
 
                         @if (User.IsInRole("Admin"))
                         {
                             <li class="nav-item">
-                                <a class="nav-link" asp-controller="Admin" asp-action="Index">Admin Paneli</a>
+                                <a class="nav-link text-nowrap" asp-controller="Admin" asp-action="Index">Admin</a>
                             </li>
                             <li class="nav-item">
-                                <a class="nav-link" asp-controller="Clinic" asp-action="Index">Klinik</a>
+                                <a class="nav-link text-nowrap" asp-controller="Clinic" asp-action="Index">Klinik</a>
                             </li>
                             <li class="nav-item">
-                                <a class="nav-link" asp-controller="Services" asp-action="Index">Hizmetler</a>
+                                <a class="nav-link text-nowrap" asp-controller="Services" asp-action="Index">Hizmetler</a>
                             </li>
                             <li class="nav-item">
-                                <a class="nav-link" asp-controller="Veterinarians" asp-action="Index">Veterinerler</a>
+                                <a class="nav-link text-nowrap" asp-controller="Veterinarians" asp-action="Index">Veterinerler</a>
                             </li>
                             <li class="nav-item">
-                                <a class="nav-link" asp-controller="Pets" asp-action="Index">Evcil Hayvanlar</a>
+                                <a class="nav-link text-nowrap" asp-controller="Pets" asp-action="Index">Hayvanlar</a>
                             </li>
                             <li class="nav-item">
-                                <a class="nav-link" asp-controller="Vaccinations" asp-action="Index">Aşılar</a>
+                                <a class="nav-link text-nowrap" asp-controller="Vaccinations" asp-action="Index">Aşılar</a>
                             </li>
                             <li class="nav-item">
-                                <a class="nav-link" asp-controller="Appointments" asp-action="Index">Randevular</a>
+                                <a class="nav-link text-nowrap" asp-controller="Appointments" asp-action="Index">Randevular</a>
                             </li>
                             <li class="nav-item">
-                                <a class="nav-link" asp-controller="Admin" asp-action="Reports">Raporlar (API)</a>
+                                <a class="nav-link text-nowrap" asp-controller="Admin" asp-action="Reports">Raporlar</a>
                             </li>
                         }
                         else if (User.IsInRole("Veteriner"))
                         {
                             <li class="nav-item">
-                                <a class="nav-link" asp-controller="VetPanel" asp-action="Index">Veteriner Paneli</a>
+                                <a class="nav-link text-nowrap" asp-controller="VetPanel" asp-action="Index">Panel</a>
                             </li>
                             <li class="nav-item">
-                                <a class="nav-link" asp-controller="Pets" asp-action="Index">Evcil Hayvanlar</a>
+                                <a class="nav-link text-nowrap" asp-controller="Pets" asp-action="Index">Hayvanlar</a>
                             </li>
                             <li class="nav-item">
-                                <a class="nav-link" asp-controller="Vaccinations" asp-action="Index">Aşı Kayıtları</a>
+                                <a class="nav-link text-nowrap" asp-controller="Vaccinations" asp-action="Index">Aşılar</a>
                             </li>
                         }
                         else if (User.IsInRole("Uye"))
                         {
                             <li class="nav-item">
-                                <a class="nav-link" asp-controller="Pets" asp-action="Index">Evcil Hayvanlarım</a>
+                                <a class="nav-link text-nowrap" asp-controller="Pets" asp-action="Index">Hayvanlarım</a>
                             </li>
                             <li class="nav-item">
-                                <a class="nav-link" asp-controller="Vaccinations" asp-action="Index">Aşı Kayıtlarım</a>
+                                <a class="nav-link text-nowrap" asp-controller="Vaccinations" asp-action="Index">Aşılarım</a>
                             </li>
                             <li class="nav-item">
-                                <a class="nav-link" asp-controller="Appointments" asp-action="Index">Randevularım</a>
+                                <a class="nav-link text-nowrap" asp-controller="Appointments" asp-action="Index">Randevularım</a>
                             </li>
                         }
                     </ul>
 
-                    <ul class="navbar-nav ms-auto align-items-lg-center gap-2">
+                    <ul class="navbar-nav ms-auto align-items-lg-center gap-2 flex-lg-nowrap">
                         @if (User.IsInRole("Uye"))
                         {
                             <li class="nav-item">
-                                <a class="btn btn-warning btn-sm fw-semibold text-dark" asp-controller="Appointments" asp-action="Create">
+                                <a class="btn btn-warm btn-sm text-nowrap" asp-controller="Appointments" asp-action="Create">
                                     + Randevu Al
                                 </a>
                             </li>
@@ -99,28 +107,28 @@
                         @if (User.Identity?.IsAuthenticated == true)
                         {
                             <li class="nav-item">
-                                <a class="btn btn-outline-info btn-sm text-white border-light" asp-controller="Account" asp-action="McpAccess">
-                                    MCP / API Erişimi
+                                <a class="btn btn-outline-primary btn-sm text-nowrap" asp-controller="Account" asp-action="McpAccess">
+                                    MCP / API
                                 </a>
                             </li>
                             <li class="nav-item">
-                                <span class="navbar-text text-white-50 small me-1">
+                                <span class="navbar-text text-muted small fw-medium text-nowrap">
                                     @(currentUser?.FullName ?? User.Identity.Name)
                                 </span>
                             </li>
                             <li class="nav-item">
                                 <form asp-controller="Account" asp-action="Logout" method="post" class="d-inline">
-                                    <button type="submit" class="btn btn-outline-light btn-sm">Çıkış Yap</button>
+                                    <button type="submit" class="btn btn-outline-secondary btn-sm text-nowrap">Çıkış</button>
                                 </form>
                             </li>
                         }
                         else
                         {
                             <li class="nav-item">
-                                <a class="btn btn-outline-light btn-sm" asp-controller="Account" asp-action="Login">Giriş Yap</a>
+                                <a class="btn btn-outline-primary btn-sm text-nowrap" asp-controller="Account" asp-action="Login">Giriş Yap</a>
                             </li>
                             <li class="nav-item">
-                                <a class="btn btn-light btn-sm text-primary fw-semibold" asp-controller="Account" asp-action="Register">Kayıt Ol</a>
+                                <a class="btn btn-warm btn-sm text-nowrap" asp-controller="Account" asp-action="Register">+ Randevu Al</a>
                             </li>
                         }
                     </ul>
@@ -151,10 +159,10 @@
         </main>
     </div>
 
-    <footer class="border-top bg-white text-muted py-3 mt-auto">
-        <div class="container d-flex flex-wrap justify-content-between small">
-            <span>&copy; 2026 PatiDost Veteriner Kliniği - Randevu ve Hasta Takip Sistemi</span>
-            <span>Adapazarı / Sakarya</span>
+    <footer class="gv-footer py-3 mt-auto">
+        <div class="container text-center text-md-start d-flex flex-wrap justify-content-between align-items-center small gap-2">
+            <span>&copy; 2026 Gültaşlar Veteriner Kliniği &middot; Serdivan / Sakarya &middot; 0264 538 54 08 &middot; marsadasra@gultaslar.com.tr</span>
+            <span class="text-muted">Randevulu Klinik &amp; Dijital Hasta Takip Sistemi</span>
         </div>
     </footer>
 

@@ -94,6 +94,72 @@
             const slotsContainer = document.getElementById('slotsContainer');
             const refreshBtn = document.getElementById('refreshSlotsBtn');
 
+            function renderEmptySlotsMessage(dateVal) {
+                const parts = dateVal.split('-').map(Number);
+                if (parts.length !== 3) {
+                    return '<div class="alert alert-info py-2 mb-0">Seçilen hizmet için bu tarihte görevli veya müsait hekim bulunmamaktadır. Lütfen farklı bir gün seçiniz.</div>';
+                }
+
+                const selectedDate = new Date(parts[0], parts[1] - 1, parts[2]);
+                const today = new Date();
+                today.setHours(0, 0, 0, 0);
+                const dayOfWeek = selectedDate.getDay();
+
+                if (selectedDate < today) {
+                    return '<div class="alert alert-warning py-2 mb-0">Geçmiş bir tarih için randevu alınamaz. Lütfen ileri bir tarih seçiniz.</div>';
+                }
+
+                if (dayOfWeek === 0 || dayOfWeek === 6) {
+                    return '<div class="alert alert-warning py-2 mb-0">Kliniğimiz hafta sonları (Cumartesi - Pazar) hizmet vermemektedir. Lütfen Pazartesi - Cuma arası bir tarih seçiniz.</div>';
+                }
+
+                if (selectedDate.getTime() === today.getTime()) {
+                    return '<div class="alert alert-info py-2 mb-0">Bugün için uygun veya mesai saatleri içinde kalan boş randevu saati bulunmamaktadır. Lütfen sonraki iş günlerini kontrol ediniz.</div>';
+                }
+
+                return '<div class="alert alert-info py-2 mb-0">Seçilen hizmet için bu tarihte görevli veya müsait hekim bulunmamaktadır. Lütfen farklı bir gün seçiniz.</div>';
+            }
+
+            async function loadVeterinarians(preserveSelection) {
+                const serviceId = serviceSelect.value;
+                const previousVetId = preserveSelection ? vetSelect.value : '';
+
+                vetSelect.innerHTML = '';
+                const placeholder = document.createElement('option');
+                placeholder.value = '';
+                placeholder.textContent = serviceId ? '-- Veteriner Seçiniz --' : '-- Önce Hizmet Seçiniz --';
+                vetSelect.appendChild(placeholder);
+
+                if (!serviceId) {
+                    return;
+                }
+
+                try {
+                    const resp = await fetch(`/Appointments/GetVeterinariansByService?serviceId=${encodeURIComponent(serviceId)}`);
+                    const vets = await resp.json();
+
+                    if (!Array.isArray(vets) || vets.length === 0) {
+                        placeholder.textContent = '-- Bu hizmet için uygun hekim yok --';
+                        return;
+                    }
+
+                    for (const v of vets) {
+                        const opt = document.createElement('option');
+                        opt.value = String(v.id);
+                        opt.textContent = v.text;
+                        vetSelect.appendChild(opt);
+                    }
+
+                    if (previousVetId && vets.some(v => String(v.id) === previousVetId)) {
+                        vetSelect.value = previousVetId;
+                    } else if (vets.length === 1) {
+                        vetSelect.value = String(vets[0].id);
+                    }
+                } catch {
+                    placeholder.textContent = '-- Hekimler yüklenemedi --';
+                }
+            }
+
             async function loadSlots() {
                 const serviceId = serviceSelect.value;
                 const dateVal = dateInput.value;
@@ -116,17 +182,15 @@
                     }
 
                     if (!data.slots || data.slots.length === 0) {
-                        slotsContainer.innerHTML = '<div class="alert alert-secondary py-2 mb-0">Seçilen tarih ve hizmet için uygun saat bulunamadı.</div>';
+                        slotsContainer.innerHTML = renderEmptySlotsMessage(dateVal);
                         return;
                     }
 
-                    // Hekime göre grupla
                     const grouped = {};
                     for (const s of data.slots) {
                         if (!grouped[s.veterinarianId]) {
                             grouped[s.veterinarianId] = {
                                 name: s.veterinarianName,
-                                specialty: s.specialty,
                                 items: []
                             };
                         }
@@ -134,13 +198,13 @@
                     }
 
                     slotsContainer.innerHTML = '';
-                    for (const [vetId, group] of Object.entries(grouped)) {
+                    for (const [, group] of Object.entries(grouped)) {
                         const wrapper = document.createElement('div');
                         wrapper.className = 'mb-3';
 
                         const title = document.createElement('div');
                         title.className = 'fw-semibold text-primary mb-2';
-                        title.textContent = `${group.name} (${group.specialty})`;
+                        title.textContent = group.name;
                         wrapper.appendChild(title);
 
                         const btnGroup = document.createElement('div');
@@ -167,18 +231,24 @@
                         wrapper.appendChild(btnGroup);
                         slotsContainer.appendChild(wrapper);
                     }
-                } catch (e) {
+                } catch {
                     slotsContainer.innerHTML = '<div class="alert alert-danger py-2 mb-0">Uygun saatler alınırken bir hata oluştu.</div>';
                 }
             }
 
-            serviceSelect.addEventListener('change', loadSlots);
+            serviceSelect.addEventListener('change', async function () {
+                await loadVeterinarians(true);
+                await loadSlots();
+            });
             dateInput.addEventListener('change', loadSlots);
             refreshBtn.addEventListener('click', loadSlots);
 
-            if (serviceSelect.value && dateInput.value) {
-                loadSlots();
-            }
+            (async function init() {
+                await loadVeterinarians(true);
+                if (serviceSelect.value && dateInput.value) {
+                    await loadSlots();
+                }
+            })();
         })();
     </script>
 }

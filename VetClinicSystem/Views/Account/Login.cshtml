@@ -7,7 +7,8 @@
     <div class="col-md-5 col-lg-4">
         <div class="card shadow-sm">
             <div class="card-header bg-primary text-white text-center py-3">
-                <h4 class="mb-0">Giriş Yap</h4>
+                <div class="small text-white-50 mb-1">Gültaşlar Veteriner Kliniği</div>
+                <h4 class="mb-0 text-white">Giriş Yap</h4>
             </div>
             <div class="card-body p-4">
                 <form asp-action="Login" method="post">
@@ -16,7 +17,7 @@
 
                     <div class="mb-3">
                         <label asp-for="Email" class="form-label"></label>
-                        <input asp-for="Email" class="form-control" autocomplete="username" placeholder="ornek@vetklinik.com" />
+                        <input asp-for="Email" class="form-control" autocomplete="username" placeholder="ornek@gultaslar.com.tr" />
                         <span asp-validation-for="Email" class="text-danger small"></span>
                     </div>
 

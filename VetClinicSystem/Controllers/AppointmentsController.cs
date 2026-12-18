@@ -126,6 +126,28 @@ public class AppointmentsController : Controller
     }
 
     [HttpGet]
+    public async Task<IActionResult> GetVeterinariansByService(int serviceId)
+    {
+        if (serviceId <= 0)
+        {
+            return Json(Array.Empty<object>());
+        }
+
+        var vets = await _context.Veterinarians
+            .AsNoTracking()
+            .Where(v => v.IsActive && v.VeterinarianServices.Any(vs => vs.ServiceId == serviceId))
+            .OrderBy(v => v.FullName)
+            .Select(v => new
+            {
+                id = v.Id,
+                text = (v.Title + " " + v.FullName).Trim()
+            })
+            .ToListAsync();
+
+        return Json(vets);
+    }
+
+    [HttpGet]
     public async Task<IActionResult> Create(int? petId = null)
     {
         var currentUserId = GetCurrentUserId();
@@ -140,8 +162,16 @@ public class AppointmentsController : Controller
             }
         }
 
-        var defaultDate = DateTime.Today.AddDays(1);
-        if (defaultDate.DayOfWeek == DayOfWeek.Sunday)
+        var clinic = await _context.Clinics.AsNoTracking().OrderBy(c => c.Id).FirstOrDefaultAsync();
+        var closingTime = clinic?.ClosingTime ?? new TimeSpan(19, 0, 0);
+        var defaultDate = DateTime.Today;
+
+        if (DateTime.Now.TimeOfDay >= closingTime - TimeSpan.FromMinutes(30))
+        {
+            defaultDate = defaultDate.AddDays(1);
+        }
+
+        while (defaultDate.DayOfWeek == DayOfWeek.Saturday || defaultDate.DayOfWeek == DayOfWeek.Sunday)
         {
             defaultDate = defaultDate.AddDays(1);
         }
@@ -435,19 +465,27 @@ public class AppointmentsController : Controller
         model.ServiceOptions = services.Select(s => new SelectListItem
         {
             Value = s.Id.ToString(),
-            Text = $"{s.Name} ({s.DurationMinutes} dk - {s.Price:N2} TL)",
+            Text = s.Name,
             Selected = s.Id == model.ServiceId
         }).ToList();
 
-        var vets = await _context.Veterinarians
-            .Where(v => v.IsActive)
+        var vetsQuery = _context.Veterinarians
+            .AsNoTracking()
+            .Where(v => v.IsActive);
+
+        if (model.ServiceId > 0)
+        {
+            vetsQuery = vetsQuery.Where(v => v.VeterinarianServices.Any(vs => vs.ServiceId == model.ServiceId));
+        }
+
+        var vets = await vetsQuery
             .OrderBy(v => v.FullName)
             .ToListAsync();
 
         model.VeterinarianOptions = vets.Select(v => new SelectListItem
         {
             Value = v.Id.ToString(),
-            Text = $"{v.Title} {v.FullName} ({v.Specialty})",
+            Text = $"{v.Title} {v.FullName}".Trim(),
             Selected = v.Id == model.VeterinarianId
         }).ToList();
     }

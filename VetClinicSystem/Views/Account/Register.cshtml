@@ -6,8 +6,9 @@
 <div class="row justify-content-center mt-4">
     <div class="col-md-6 col-lg-5">
         <div class="card shadow-sm">
-            <div class="card-header bg-success text-white text-center py-3">
-                <h4 class="mb-0">Yeni Üye Kaydı</h4>
+            <div class="card-header bg-primary text-white text-center py-3">
+                <div class="small text-white-50 mb-1">Gültaşlar Veteriner Kliniği</div>
+                <h4 class="mb-0 text-white">Yeni Üye Kaydı</h4>
             </div>
             <div class="card-body p-4">
                 <form asp-action="Register" method="post">
@@ -37,7 +38,7 @@
                         <span asp-validation-for="ConfirmPassword" class="text-danger small"></span>
                     </div>
 
-                    <button type="submit" class="btn btn-success w-100">Kayıt Ol</button>
+                    <button type="submit" class="btn btn-primary w-100">Kayıt Ol</button>
                 </form>
 
                 <hr />

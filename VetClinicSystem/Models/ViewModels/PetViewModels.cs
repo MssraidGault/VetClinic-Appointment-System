@@ -30,7 +30,7 @@ public class PetFormViewModel
     public DateTime BirthDate { get; set; } = DateTime.Today.AddYears(-1);
 
     [Required(ErrorMessage = "Ağırlık alanı zorunludur.")]
-    [Range(0.1, 200, ErrorMessage = "Ağırlık 0.1 ile 200 kg arasında olmalıdır.")]
+    [Range(0.01, 200, ErrorMessage = "Ağırlık 0.01 ile 200 kg arasında olmalıdır.")]
     [Display(Name = "Ağırlık (kg)")]
     public double WeightKg { get; set; }
 

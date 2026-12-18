@@ -28,8 +28,9 @@ public class HomeController : Controller
             ActiveVeterinarians = await _context.Veterinarians
                 .Include(v => v.VeterinarianServices)
                     .ThenInclude(vs => vs.Service)
+                .Include(v => v.Availabilities)
                 .Where(v => v.IsActive)
-                .OrderBy(v => v.FullName)
+                .OrderBy(v => v.Id)
                 .ToListAsync()
         };
 

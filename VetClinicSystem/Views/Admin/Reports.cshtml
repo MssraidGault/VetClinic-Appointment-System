@@ -26,7 +26,7 @@
                 <label for="toDate" class="form-label small text-muted mb-1">Bitiş Tarihi</label>
                 <input type="date" id="toDate" class="form-control form-control-sm" />
             </div>
-            <div class="col-auto">
+            <div class="col-auto d-flex gap-2">
                 <button type="button" id="loadReportBtn" class="btn btn-primary btn-sm">Raporu Getir</button>
                 <button type="button" id="clearReportBtn" class="btn btn-outline-secondary btn-sm">Temizle</button>
             </div>
@@ -36,26 +36,26 @@
 
         <div class="row g-3 mb-4">
             <div class="col-md-4">
-                <div class="card border-0 bg-primary bg-opacity-10 text-center">
-                    <div class="card-body">
-                        <div class="fs-3 fw-bold text-primary" id="kpiTotalAppointments">-</div>
-                        <div class="small text-muted">Toplam Randevu</div>
+                <div class="card gv-kpi-card gv-kpi-pine text-center h-100">
+                    <div class="card-body py-3">
+                        <div class="fs-2 fw-bold text-primary" id="kpiTotalAppointments">-</div>
+                        <div class="small text-muted fw-medium">Toplam Randevu</div>
                     </div>
                 </div>
             </div>
             <div class="col-md-4">
-                <div class="card border-0 bg-info bg-opacity-10 text-center">
-                    <div class="card-body">
-                        <div class="fs-3 fw-bold text-info" id="kpiTotalRevenue">-</div>
-                        <div class="small text-muted">Toplam Aktif Gelir (₺)</div>
+                <div class="card gv-kpi-card gv-kpi-warm text-center h-100">
+                    <div class="card-body py-3">
+                        <div class="fs-2 fw-bold text-warm" id="kpiTotalRevenue">-</div>
+                        <div class="small text-muted fw-medium">Toplam Aktif Gelir (₺)</div>
                     </div>
                 </div>
             </div>
             <div class="col-md-4">
-                <div class="card border-0 bg-success bg-opacity-10 text-center">
-                    <div class="card-body">
-                        <div class="fs-3 fw-bold text-success" id="kpiCompletedRevenue">-</div>
-                        <div class="small text-muted">Tamamlanan Gelir (₺)</div>
+                <div class="card gv-kpi-card gv-kpi-sage text-center h-100">
+                    <div class="card-body py-3">
+                        <div class="fs-2 fw-bold text-sage" id="kpiCompletedRevenue">-</div>
+                        <div class="small text-muted fw-medium">Tamamlanan Gelir (₺)</div>
                     </div>
                 </div>
             </div>
@@ -91,12 +91,14 @@
     </div>
     <div class="card-body">
         <div class="row g-2 align-items-end mb-3">
-            <div class="col-md-4">
-                <label for="specialtyFilter" class="form-label small text-muted mb-1">Uzmanlık Alanına Göre Ara</label>
-                <input type="text" id="specialtyFilter" class="form-control form-control-sm" placeholder="Örn: Cerrahi, Dahiliye" />
+            <div class="col-md-5 col-lg-4">
+                <label for="specialtyFilter" class="form-label small text-muted mb-1">Uzmanlık, Hizmet veya Hekim Ara</label>
+                <input type="text" id="specialtyFilter" class="form-control form-control-sm"
+                       placeholder="Örn: Cerrahi, İç Hastalıkları, Mikroçip, Hemogram" />
             </div>
-            <div class="col-auto">
-                <button type="button" id="loadVetsBtn" class="btn btn-outline-primary btn-sm">Filtrele</button>
+            <div class="col-auto d-flex gap-2">
+                <button type="button" id="loadVetsBtn" class="btn btn-primary btn-sm">Filtrele</button>
+                <button type="button" id="clearVetsBtn" class="btn btn-outline-secondary btn-sm">Temizle</button>
             </div>
         </div>
 
@@ -168,10 +170,10 @@
                             <td class="text-center"><span class="badge bg-dark">${s.totalAppointments}</span></td>
                             <td class="text-center">${s.pendingCount}</td>
                             <td class="text-center">${s.approvedCount}</td>
-                            <td class="text-center text-success fw-semibold">${s.completedCount}</td>
+                            <td class="text-center text-sage fw-semibold">${s.completedCount}</td>
                             <td class="text-center text-danger">${s.cancelledOrRejectedCount}</td>
                             <td class="text-end">${formatMoney(s.totalRevenue)}</td>
-                            <td class="text-end fw-semibold text-success">${formatMoney(s.completedRevenue)}</td>
+                            <td class="text-end fw-semibold text-sage">${formatMoney(s.completedRevenue)}</td>
                         </tr>
                     `).join('');
                 } catch {
@@ -197,14 +199,14 @@
 
                     vetsBody.innerHTML = data.map(v => {
                         const servicesHtml = (v.services || [])
-                            .map(s => `<span class="badge bg-light text-dark border me-1">${s.name}</span>`)
+                            .map(s => `<span class="badge bg-accent-soft me-1 mb-1">${s.name}</span>`)
                             .join('');
                         const availsHtml = (v.availabilities || [])
                             .map(a => `${a.dayName}: ${a.startTime}-${a.endTime}`)
                             .join(', ');
                         return `
                             <tr>
-                                <td class="fw-semibold">${v.title} ${v.fullName}</td>
+                                <td class="fw-semibold text-nowrap">${v.title} ${v.fullName}</td>
                                 <td>${v.specialty}</td>
                                 <td>${servicesHtml || '-'}</td>
                                 <td class="small text-muted">${availsHtml || '-'}</td>
@@ -223,6 +225,16 @@
                 loadReport();
             });
             document.getElementById('loadVetsBtn').addEventListener('click', loadVets);
+            document.getElementById('clearVetsBtn').addEventListener('click', () => {
+                specialtyInput.value = '';
+                loadVets();
+            });
+            specialtyInput.addEventListener('keydown', (e) => {
+                if (e.key === 'Enter') {
+                    e.preventDefault();
+                    loadVets();
+                }
+            });
 
             loadReport();
             loadVets();

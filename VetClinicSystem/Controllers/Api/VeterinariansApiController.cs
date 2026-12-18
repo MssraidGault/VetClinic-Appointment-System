@@ -26,6 +26,7 @@ public class VeterinariansApiController : ControllerBase
     [HttpGet]
     public async Task<ActionResult<List<VeterinarianDto>>> GetVeterinarians(
         [FromQuery] string? specialty = null,
+        [FromQuery] string? q = null,
         [FromQuery] int? serviceId = null)
     {
         var query = _context.Veterinarians
@@ -35,12 +36,6 @@ public class VeterinariansApiController : ControllerBase
             .Include(v => v.Availabilities)
             .Where(v => v.IsActive);
 
-        if (!string.IsNullOrWhiteSpace(specialty))
-        {
-            var term = specialty.Trim().ToLower();
-            query = query.Where(v => v.Specialty.ToLower().Contains(term));
-        }
-
         if (serviceId.HasValue)
         {
             query = query.Where(v => v.VeterinarianServices.Any(vs => vs.ServiceId == serviceId.Value));
@@ -49,6 +44,24 @@ public class VeterinariansApiController : ControllerBase
         var vets = await query
             .OrderBy(v => v.FullName)
             .ToListAsync();
+
+        var searchTerm = !string.IsNullOrWhiteSpace(specialty)
+            ? specialty.Trim()
+            : q?.Trim();
+
+        if (!string.IsNullOrWhiteSpace(searchTerm))
+        {
+            var trCompare = CultureInfo.GetCultureInfo("tr-TR").CompareInfo;
+            vets = vets.Where(v =>
+                trCompare.IndexOf(v.Specialty, searchTerm, CompareOptions.IgnoreCase) >= 0
+                || trCompare.IndexOf(v.FullName, searchTerm, CompareOptions.IgnoreCase) >= 0
+                || trCompare.IndexOf($"{v.Title} {v.FullName}", searchTerm, CompareOptions.IgnoreCase) >= 0
+                || v.VeterinarianServices.Any(vs =>
+                    vs.Service != null
+                    && vs.Service.IsActive
+                    && trCompare.IndexOf(vs.Service.Name, searchTerm, CompareOptions.IgnoreCase) >= 0)
+            ).ToList();
+        }
 
         var result = vets.Select(v => new VeterinarianDto
         {
